@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="am">
 <head>
@@ -535,9 +536,9 @@
     const RECITERS = [
       { id: "ar.abdurrahmaansudais", qdcId: 3, shortAm: "ሱደይስ", nameAm: "ሼኽ አብዱራህማን አስ-ሱደይስ", nameAr: "السديس", fallbackFolder: "Abdurrahmaan_As-Sudais_192kbps" },
       { id: "ar.alafasy", qdcId: 7, shortAm: "አል-አፋሲ", nameAm: "ሼኽ ሚሻሪ ራሺድ አል-አፋሲ", nameAr: "العفاسي", fallbackFolder: "Alafasy_128kbps" },
-      { id: "ar.husary", qdcId: 6, shortAm: "አል-ሁሰሪ", nameAm: "ሼኽ ማህሙድ አል-ሁሰሪ", nameAr: "الحصري", fallbackFolder: "Husary_128kbps" },
       { id: "ar.abdulbasitmurattal", qdcId: 2, shortAm: "አብዱል ባሲጥ", nameAm: "ሼኽ አብዱል ባሲጥ", nameAr: "عبد الباسط", fallbackFolder: "Abdul_Basit_Murattal_192kbps" },
-      { id: "ar.minshawi", qdcId: 9, shortAm: "አል-ሚንሻዊ", nameAm: "ሼኽ ሲዲቅ አል-ሚንሻዊ", nameAr: "المنشاوي", fallbackFolder: "Minshawy_Murattal_128kbps" }
+      { id: "ar.mahermuaiqly", qdcId: 10, shortAm: "ማሂር", nameAm: "ሼኽ ማሂር አል-ሙአይቅሊ", nameAr: "ماهر المعيقلي", fallbackFolder: "MaherAlMuaiqly128kbps" },
+      { id: "ar.yasseraldosari", qdcId: 11, shortAm: "ያሲር አል-ዶሰሪ", nameAm: "ሼኽ ያሲር አል-ዶሰሪ", nameAr: "ياسر الدوسري", fallbackFolder: "Yasser_Ad-Dussary_128kbps", directEveryAyah: true }
     ];
 
     const REPEAT_OPTIONS = [
@@ -653,6 +654,78 @@
           tx.onerror = () => resolve(false);
         } catch (e) { resolve(false); }
       });
+    }
+
+    async function idbGetAllKeys(storeName) {
+      const db = await getDB();
+      if (!db) return new Set();
+      return new Promise(resolve => {
+        try {
+          const tx = db.transaction(storeName, "readonly");
+          const req = tx.objectStore(storeName).getAllKeys();
+          req.onsuccess = () => resolve(new Set(req.result || []));
+          req.onerror = () => resolve(new Set());
+        } catch (e) { resolve(new Set()); }
+      });
+    }
+
+    async function runConcurrentPool(items, concurrency, workerFn) {
+      let idx = 0;
+      const workers = Array.from({ length: Math.min(concurrency, items.length) }, async () => {
+        while (idx < items.length) {
+          const current = items[idx++];
+          await workerFn(current);
+        }
+      });
+      await Promise.all(workers);
+    }
+
+    async function idbPutBatch(storeName, items) {
+      if (!items || items.length === 0) return;
+      const db = await getDB();
+      if (!db) return;
+      return new Promise(resolve => {
+        try {
+          const tx = db.transaction(storeName, "readwrite");
+          const store = tx.objectStore(storeName);
+          for (const it of items) store.put(it);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch (e) { resolve(false); }
+      });
+    }
+
+    async function fastBulkDownloadUrls(urls, onProgress) {
+      const existingKeys = await idbGetAllKeys("audioBlobs");
+      const pending = urls.filter(u => !existingKeys.has(u));
+      let done = urls.length - pending.length;
+      onProgress(done, urls.length);
+      if (pending.length === 0) return;
+
+      const batchBuffer = [];
+      const flushBatch = async () => {
+        if (batchBuffer.length === 0) return;
+        const toWrite = batchBuffer.splice(0, batchBuffer.length);
+        await idbPutBatch("audioBlobs", toWrite);
+      };
+
+      await runConcurrentPool(pending, 12, async (url) => {
+        try {
+          const r = await fetch(url);
+          if (r.ok) {
+            const blob = await r.blob();
+            batchBuffer.push({ url, blob });
+            if (batchBuffer.length >= 40) {
+              await flushBatch();
+            }
+          }
+        } catch (e) {}
+        done++;
+        if (done % 15 === 0 || done === urls.length) {
+          onProgress(done, urls.length);
+        }
+      });
+      await flushBatch();
     }
 
     async function refreshOfflineSurahIndex() {
@@ -856,7 +929,9 @@
       if (state.cache[cacheKey]) return state.cache[cacheKey];
 
       try {
-        const url = `https://api.alquran.cloud/v1/surah/${surahNum}/editions/quran-uthmani,${reciterId},am.sadiq`;
+        const recMeta = RECITERS.find(r => r.id === reciterId);
+        const audioEdParam = (recMeta && recMeta.directEveryAyah) ? "am.sadiq" : `${reciterId},am.sadiq`;
+        const url = `https://api.alquran.cloud/v1/surah/${surahNum}/editions/quran-uthmani,${audioEdParam}`;
         const [res, quranComWords] = await Promise.all([
           fetch(url),
           fetchQuranComWords(surahNum)
@@ -868,10 +943,9 @@
         }
 
         const textEd = json.data[0];
-        const audioEd = json.data[1];
-        const transEd = json.data[2] || null;
+        const transEd = (recMeta && recMeta.directEveryAyah) ? json.data[1] : (json.data[2] || null);
 
-        const ayahs = textEd.ayahs.map((a, idx) => {
+        const ayahs = textEd.ayahs.map((a) => {
           const arabicText = stripBismillah(a.text, surahNum, a.numberInSurah);
           const exactWords = (quranComWords && quranComWords[a.numberInSurah] && quranComWords[a.numberInSurah].length > 0)
             ? quranComWords[a.numberInSurah]
@@ -881,8 +955,8 @@
             numberInSurah: a.numberInSurah,
             text: arabicText,
             words: exactWords,
-            audio: (audioEd.ayahs[idx] && audioEd.ayahs[idx].audio) ? audioEd.ayahs[idx].audio : getFallbackAudioUrl(surahNum, a.numberInSurah, reciterId),
-            translation: (transEd && transEd.ayahs[idx]) ? transEd.ayahs[idx].text : ""
+            audio: getFallbackAudioUrl(surahNum, a.numberInSurah, reciterId),
+            translation: (transEd && transEd.ayahs && transEd.ayahs[a.numberInSurah - 1]) ? transEd.ayahs[a.numberInSurah - 1].text : ""
           };
         });
 
@@ -1107,8 +1181,8 @@
           if (inp) inp.focus();
         }, 60);
       } else if (type === "offline") {
-        const surahMeta = SURAHS.find(s => s.n === state.currentSurah);
         const recObj = RECITERS.find(r => r.id === state.reciter) || RECITERS[0];
+        const surahMeta = SURAHS.find(s => s.n === state.currentSurah);
         title.textContent = "ያለ ኢንተርኔት (ኦፍላይን) ማዘጋጃ";
         content.innerHTML = `
           <div class="space-y-2.5">
@@ -1116,17 +1190,13 @@
               <span>ኦፍላይን የተቀመጡ ሱራዎች (ጽሑፍ)</span>
               <span class="font-bold text-emerald-400">${offlineSurahSet.size} / 111</span>
             </div>
-            <button id="dlCurrentSurahOfflineBtn" type="button" class="w-full py-2.5 px-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition text-left flex items-center justify-between">
-              <span>የ${surahMeta.am} ጽሑፍና ድምፅ አውርድ (${recObj.shortAm})</span>
-              <span>⬇</span>
+            <button id="dlAllAudioOfflineBtn" type="button" class="w-full py-3 px-3.5 rounded-xl bg-purple-700 hover:bg-purple-600 text-white text-xs font-bold transition text-left flex items-center justify-between shadow-md">
+              <span>የሁሉንም 111 ሱራዎች ጽሑፍና ድምፅ በፍጥነት አውርድ (${recObj.shortAm})</span>
+              <span>⚡</span>
             </button>
-            <button id="dlAllTextOfflineBtn" type="button" class="w-full py-2.5 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold transition text-left flex items-center justify-between">
-              <span>ሁሉንም 111 ሱራዎች ጽሑፍና ትርጉም አውርድ</span>
-              <span>⬇</span>
-            </button>
-            <button id="saveAppHtmlBtn" type="button" class="w-full py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 text-xs font-bold transition text-left flex items-center justify-between">
-              <span>ራሱን አፑን ወደ ስልክ አውርድ (.html)</span>
-              <span>📱</span>
+            <button id="dlSurahAllQarisBtn" type="button" class="w-full py-2.5 px-3.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold transition text-left flex items-center justify-between">
+              <span>የ${surahMeta.am} ድምፅ በ5ቱም ቃሪዎች በፍጥነት አውርድ</span>
+              <span>⚡</span>
             </button>
             <div id="offlineDlProgressBox" class="hidden space-y-1 pt-1">
               <div class="flex justify-between text-[11px] text-sky-300 font-semibold">
@@ -1134,7 +1204,7 @@
                 <span id="offlineDlCount">0%</span>
               </div>
               <div class="w-full h-2 bg-stone-800 rounded-full overflow-hidden">
-                <div id="offlineDlBar" class="h-full bg-sky-500 w-0 transition-all"></div>
+                <div id="offlineDlBar" class="h-full bg-purple-500 w-0 transition-all"></div>
               </div>
             </div>
           </div>
@@ -1815,74 +1885,66 @@
       document.getElementById("popoverBackdrop").addEventListener("click", closePopover);
 
       document.getElementById("popoverContent").addEventListener("click", async e => {
-        if (e.target.closest("#saveAppHtmlBtn")) {
-          try {
-            const clone = document.documentElement.cloneNode(true);
-            const flowC = clone.querySelector("#mushafFlowContainer");
-            if (flowC) flowC.innerHTML = "";
-            const dList = clone.querySelector("#surahListDesktop");
-            if (dList) dList.innerHTML = "";
-            const mList = clone.querySelector("#surahListMobile");
-            if (mList) mList.innerHTML = "";
-            const htmlContent = "<!DOCTYPE html>\n" + clone.outerHTML;
-            const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
-            const a = document.createElement("a");
-            a.href = URL.createObjectURL(blob);
-            a.download = "quran_memorizer.html";
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            showToast("quran_memorizer.html ወደ Downloads ወርዷል!");
-          } catch (err) {
-            showToast("ፋይሉን ማውረድ አልተቻለም።");
-          }
-          return;
-        }
-        if (e.target.closest("#dlCurrentSurahOfflineBtn")) {
-          const btn = e.target.closest("#dlCurrentSurahOfflineBtn");
+        if (e.target.closest("#dlAllAudioOfflineBtn")) {
+          const btn = e.target.closest("#dlAllAudioOfflineBtn");
           btn.disabled = true;
           const box = document.getElementById("offlineDlProgressBox");
           const lbl = document.getElementById("offlineDlLabel");
           const cnt = document.getElementById("offlineDlCount");
           const bar = document.getElementById("offlineDlBar");
           box.classList.remove("hidden");
-          const list = state.currentAyahs || [];
-          let done = 0;
-          for (const a of list) {
-            await fetchAudioBlobUrl(a.audio);
-            done++;
-            const pct = Math.round((done / Math.max(1, list.length)) * 100);
-            lbl.textContent = `አያ ${done} / ${list.length}`;
-            cnt.textContent = `${pct}%`;
-            bar.style.width = `${pct}%`;
-          }
-          btn.disabled = false;
-          refreshOfflineSurahIndex();
-          showToast("ሱራው ሙሉ በሙሉ ለኦፍላይን ተቀምጧል!");
-          return;
-        }
-        if (e.target.closest("#dlAllTextOfflineBtn")) {
-          const btn = e.target.closest("#dlAllTextOfflineBtn");
-          btn.disabled = true;
-          const box = document.getElementById("offlineDlProgressBox");
-          const lbl = document.getElementById("offlineDlLabel");
-          const cnt = document.getElementById("offlineDlCount");
-          const bar = document.getElementById("offlineDlBar");
-          box.classList.remove("hidden");
-          let done = 0;
-          for (const sMeta of SURAHS) {
+
+          // Step 1: Ensure all 111 Surah texts are cached (12x parallel)
+          let textDone = 0;
+          await runConcurrentPool(SURAHS, 16, async (sMeta) => {
             if (!offlineSurahSet.has(sMeta.n)) {
               try { await fetchSurahData(sMeta.n, state.reciter); } catch (err) {}
             }
-            done++;
-            const pct = Math.round((done / SURAHS.length) * 100);
-            lbl.textContent = `${sMeta.am} (${done}/${SURAHS.length})`;
+            textDone++;
+            lbl.textContent = `ጽሑፍ ${textDone}/${SURAHS.length}...`;
+          });
+
+          // Step 2: Fast batched bulk download for active Qari
+          const allUrls = [];
+          for (const sMeta of SURAHS) {
+            for (let a = 1; a <= sMeta.ayahs; a++) {
+              allUrls.push(getFallbackAudioUrl(sMeta.n, a, state.reciter));
+            }
+          }
+          await fastBulkDownloadUrls(allUrls, (done, total) => {
+            const pct = Math.round((done / Math.max(1, total)) * 100);
+            lbl.textContent = `${done} / ${total} አያ`;
             cnt.textContent = `${pct}%`;
             bar.style.width = `${pct}%`;
-          }
+          });
           btn.disabled = false;
           refreshOfflineSurahIndex();
-          showToast("ሁሉም 111 ሱራዎች ጽሑፍ ለኦፍላይን ተቀምጠዋል!");
+          showToast("ሁሉም 111 ሱራዎች በፍጥነት ለኦፍላይን ተቀምጠዋል!");
+          return;
+        }
+        if (e.target.closest("#dlSurahAllQarisBtn")) {
+          const btn = e.target.closest("#dlSurahAllQarisBtn");
+          btn.disabled = true;
+          const box = document.getElementById("offlineDlProgressBox");
+          const lbl = document.getElementById("offlineDlLabel");
+          const cnt = document.getElementById("offlineDlCount");
+          const bar = document.getElementById("offlineDlBar");
+          box.classList.remove("hidden");
+          const sMeta = SURAHS.find(x => x.n === state.currentSurah);
+          const allUrls = [];
+          for (const rec of RECITERS) {
+            for (let a = 1; a <= sMeta.ayahs; a++) {
+              allUrls.push(getFallbackAudioUrl(sMeta.n, a, rec.id));
+            }
+          }
+          await fastBulkDownloadUrls(allUrls, (done, total) => {
+            const pct = Math.round((done / Math.max(1, total)) * 100);
+            lbl.textContent = `${sMeta.am} (5 ቃሪዎች): ${done}/${total}`;
+            cnt.textContent = `${pct}%`;
+            bar.style.width = `${pct}%`;
+          });
+          btn.disabled = false;
+          showToast(`${sMeta.am} በ5ቱም ቃሪዎች ተቀምጧል!`);
           return;
         }
         if (e.target.closest("#ayahJumpBtn")) {
@@ -2070,3 +2132,4 @@
   </script>
 </body>
 </html>
+```
