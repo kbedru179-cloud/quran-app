@@ -1,0 +1,2072 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>የቁርአን ሙስሐፍ እና መሐፈዣ</title>
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ቁርአን መሐፈዣ" />
+  <meta name="theme-color" content="#121212" />
+  <link rel="manifest" href='data:application/manifest+json,{"name":"የቁርአን መማሪያ እና መሐፈዣ","short_name":"ቁርአን","display":"standalone","background_color":"#121212","theme_color":"#121212"}' />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23064e3b'/%3E%3Cpath d='M18 20h12c2 0 4 1.5 4 4v22c-1.5-1.5-3.5-2-6-2H18V20zm28 0H34c-2 0-4 1.5-4 4v22c1.5-1.5 3.5-2 6-2h10V20z' fill='%23fbbf24'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+Ethiopic:wght@400;500;600;700&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --mushaf-bg: #121212;
+      --mushaf-surface: #181918;
+      --mushaf-text: #f3f1ec;
+      --mushaf-border: #262926;
+    }
+    body.theme-light {
+      --mushaf-bg: #f6f2ea;
+      --mushaf-surface: #ffffff;
+      --mushaf-text: #1c1917;
+      --mushaf-border: #e5e0d5;
+    }
+    body.theme-light .app-header,
+    body.theme-light .app-footer {
+      background-color: rgba(255, 255, 255, 0.96) !important;
+      color: #1c1917 !important;
+      border-color: #e5e0d5 !important;
+    }
+    body.theme-light .app-sidebar,
+    body.theme-light .app-popover {
+      background-color: #ffffff !important;
+      color: #1c1917 !important;
+      border-color: #e5e0d5 !important;
+    }
+    body.theme-light .app-header button:not(#resumeBtn),
+    body.theme-light .app-footer .bg-stone-800 {
+      background-color: #f3efe6 !important;
+      color: #1c1917 !important;
+    }
+    body.theme-light .app-header #currentSurahTitle,
+    body.theme-light .app-footer #playerTitle,
+    body.theme-light .app-footer span {
+      color: #1c1917 !important;
+    }
+    body.theme-light .app-footer #playBtnLabel {
+      color: #065f46 !important;
+    }
+    body.theme-light .surah-ornate-banner {
+      background: linear-gradient(90deg, #065f46 0%, #047857 50%, #065f46 100%);
+      border-color: #10b981;
+    }
+    body {
+      font-family: 'Noto Sans Ethiopic', 'Inter', system-ui, sans-serif;
+      background-color: var(--mushaf-bg);
+      color: var(--mushaf-text);
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    .font-arabic {
+      font-family: 'Scheherazade New', 'Amiri', 'Traditional Arabic', serif;
+    }
+    .mushaf-page {
+      background-color: var(--mushaf-surface);
+      border: 1px solid var(--mushaf-border);
+      color: var(--mushaf-text);
+    }
+    .mushaf-text-flow {
+      font-family: 'Scheherazade New', 'Amiri', 'Traditional Arabic', serif;
+      direction: rtl;
+      text-align: justify;
+      text-align-last: center;
+      font-size: clamp(20px, 4.7vw, 28px);
+      line-height: 2.25;
+      word-spacing: 0.14em;
+      touch-action: pan-y;
+    }
+    .surah-ornate-banner {
+      background: linear-gradient(90deg, #132a24 0%, #1d4439 50%, #132a24 100%);
+      border: 1.5px solid #3c7a67;
+    }
+    .ayah-span {
+      border-radius: 0.35rem;
+      transition: background-color 0.12s ease;
+      padding: 0.04em 0;
+    }
+    .ayah-span.is-playing {
+      background-color: rgba(16, 185, 129, 0.2);
+    }
+    .ayah-span.is-selected {
+      background-color: rgba(245, 158, 11, 0.24);
+    }
+    .ayah-span.is-playing.is-selected {
+      background-color: rgba(16, 185, 129, 0.32);
+    }
+    .ayah-span.is-learned .ayah-badge {
+      border-color: #10b981;
+      background-color: #065f46;
+      color: #ecfdf5;
+    }
+    .word-token {
+      display: inline;
+      padding: 0.04em 0.09em;
+      border-radius: 0.35rem;
+      cursor: pointer;
+      transition: background-color 0.1s ease;
+    }
+    .word-token:hover {
+      background-color: rgba(96, 165, 250, 0.2);
+    }
+    .word-token.is-word-playing {
+      background-color: rgba(37, 99, 235, 0.55);
+      box-shadow: 0 0 0 2px #60a5fa;
+      color: #ffffff;
+    }
+    body.theme-light .word-token.is-word-playing {
+      background-color: rgba(37, 99, 235, 0.28);
+      box-shadow: 0 0 0 2px #1d4ed8;
+      color: #0f172a;
+    }
+    .sticky-trans-card {
+      background-color: rgba(24, 25, 24, 0.94);
+      border-color: #2f332f;
+      color: #e7e5e4;
+    }
+    body.theme-light .sticky-trans-card {
+      background-color: rgba(255, 255, 255, 0.95);
+      border-color: #d6d3d1;
+      color: #1c1917;
+    }
+    .ayah-span.is-bookmarked {
+      background-color: rgba(245, 158, 11, 0.25);
+      box-shadow: inset 0 0 0 1.5px rgba(245, 158, 11, 0.7);
+    }
+    .ayah-span.is-bookmarked .ayah-badge {
+      background-color: #f59e0b;
+      border-color: #fbbf24;
+      color: #1c1917;
+    }
+    .ayah-badge {
+      display: inline-block;
+      min-width: 24px;
+      height: 24px;
+      line-height: 21px;
+      text-align: center;
+      padding: 0 6px;
+      margin: 0 5px;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      direction: ltr;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 9999px;
+      border: 1.5px solid #2b6777;
+      background-color: #132a33;
+      color: #e0f2fe !important;
+      vertical-align: middle;
+      cursor: pointer;
+      user-select: none;
+    }
+    body.theme-light .ayah-badge {
+      background-color: #ecfdf5;
+      color: #065f46;
+      border-color: #059669;
+    }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #3f3f46; border-radius: 9999px; }
+    /* Offline CSS layout fallbacks in case Tailwind CDN is unreachable */
+    .hidden { display: none !important; }
+    .flex { display: flex; }
+    .inline-flex { display: inline-flex; }
+    .grid { display: grid; }
+    .grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .fixed { position: fixed; }
+    .sticky { position: sticky; }
+    .inset-0 { inset: 0; }
+    .inset-x-0 { left: 0; right: 0; }
+    .bottom-0 { bottom: 0; }
+    .top-0 { top: 0; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Slim Top Header (Max space for Mushaf) -->
+  <header class="app-header sticky top-0 z-30 bg-[#121212]/95 backdrop-blur-md text-stone-100 border-b border-stone-800/80">
+    <div class="max-w-5xl mx-auto px-3 py-2 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <button id="openSurahDrawerBtn" type="button" class="lg:hidden inline-flex items-center justify-center p-2 rounded-lg bg-stone-800/90 hover:bg-stone-700 text-stone-200 transition" aria-label="ሱራዎች">
+          <i data-lucide="menu" class="w-4 h-4"></i>
+        </button>
+        <button id="headerSurahPickerBtn" type="button" class="flex items-center gap-1.5 min-w-0 text-left hover:opacity-85 transition">
+          <span id="surahNumberBadge" class="text-xs font-bold text-emerald-400 shrink-0">2.</span>
+          <span id="currentSurahTitle" class="text-sm font-bold truncate">አል-በቀራ</span>
+          <span id="surahLearnedCount" class="text-[11px] text-stone-400 shrink-0 hidden sm:inline">(0/286)</span>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="resumeBtn" type="button" class="hidden items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold text-[11px] transition">
+          <i data-lucide="history" class="w-3.5 h-3.5"></i>
+          <span id="resumeBtnText">ካቆምኩበት</span>
+        </button>
+        <button id="openJumpPopoverBtn" type="button" class="p-2 rounded-lg bg-stone-800/90 hover:bg-stone-700 text-amber-300 transition" title="ወደ አያ ቁጥር ሂድ">
+          <i data-lucide="search" class="w-4 h-4"></i>
+        </button>
+        <button id="openOfflineBtn" type="button" class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-stone-800/90 hover:bg-stone-700 text-sky-400 text-[11px] font-bold transition" title="ለኦፍላይን አውርድ">
+          <i data-lucide="download-cloud" class="w-4 h-4"></i>
+          <span id="offlineHeaderBadge" class="hidden sm:inline">ኦፍላይን</span>
+        </button>
+        <button id="toggleTranslationBtn" type="button" class="p-2 rounded-lg bg-stone-800/90 hover:bg-stone-700 text-emerald-400 transition" title="የአማርኛ ትርጉም">
+          <i data-lucide="languages" class="w-4 h-4"></i>
+        </button>
+        <button id="toggleThemeBtn" type="button" class="p-2 rounded-lg bg-stone-800/90 hover:bg-stone-700 text-amber-300 transition" title="ገጽታ ቀይር">
+          <i id="themeIcon" data-lucide="sun" class="w-4 h-4"></i>
+        </button>
+        <button id="toggleFullscreenBtn" type="button" class="p-2 rounded-lg bg-stone-800/90 hover:bg-stone-700 text-stone-200 transition" title="ሙሉ ስክሪን">
+          <i data-lucide="maximize" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Layout -->
+  <div class="flex-1 max-w-5xl w-full mx-auto flex gap-4 px-1 sm:px-4 py-2 pb-36">
+
+    <!-- Desktop Sidebar: Surah List (2 to 112) -->
+    <aside class="app-sidebar hidden lg:flex flex-col w-68 shrink-0 bg-[#181918] text-stone-100 rounded-2xl border border-stone-800 overflow-hidden h-[calc(100vh-9rem)] sticky top-16">
+      <div class="p-3 border-b border-stone-800">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold text-emerald-400">ሱራዎች (2 - 112)</span>
+          <span id="overallProgressBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-900/60 text-emerald-200">0 አያ</span>
+        </div>
+        <div class="relative">
+          <i data-lucide="search" class="w-3.5 h-3.5 text-stone-400 absolute left-2.5 top-1/2 -translate-y-1/2"></i>
+          <input id="surahSearchDesktop" type="text" placeholder="ሱራ ፈልግ..." class="w-full pl-8 pr-3 py-1.5 text-xs bg-stone-900 text-stone-100 border border-stone-700 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-500" />
+        </div>
+      </div>
+      <div id="surahListDesktop" class="flex-1 overflow-y-auto divide-y divide-stone-800/60 p-1.5"></div>
+    </aside>
+
+    <!-- Mobile Surah Drawer -->
+    <div id="surahDrawerBackdrop" class="fixed inset-0 z-40 bg-black/60 hidden lg:hidden" aria-hidden="true"></div>
+    <aside id="surahDrawerMobile" class="app-sidebar fixed inset-y-0 left-0 z-50 w-76 max-w-[84vw] bg-[#181918] text-stone-100 shadow-2xl transform -translate-x-full transition-transform duration-200 flex flex-col lg:hidden">
+      <div class="p-3.5 bg-[#121212] border-b border-stone-800 flex items-center justify-between">
+        <div>
+          <h2 class="text-sm font-bold text-emerald-300">ሱራ ይምረጡ (2 - 112)</h2>
+          <p id="overallProgressMobile" class="text-[11px] text-stone-400">0 አያ ተምረዋል</p>
+        </div>
+        <button id="closeSurahDrawerBtn" type="button" class="p-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-200">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-2.5 border-b border-stone-800">
+        <div class="relative">
+          <i data-lucide="search" class="w-3.5 h-3.5 text-stone-400 absolute left-2.5 top-1/2 -translate-y-1/2"></i>
+          <input id="surahSearchMobile" type="text" placeholder="ሱራ ፈልግ..." class="w-full pl-8 pr-3 py-2 text-xs bg-stone-900 text-stone-100 border border-stone-700 rounded-lg focus:outline-none" />
+        </div>
+      </div>
+      <div id="surahListMobile" class="flex-1 overflow-y-auto divide-y divide-stone-800/60 p-1.5"></div>
+    </aside>
+
+    <!-- Main Mushaf Column -->
+    <main class="flex-1 min-w-0 flex flex-col gap-2.5">
+
+      <!-- Range Mode Helper / Action Bar -->
+      <div id="rangeHintBanner" class="hidden rounded-xl bg-amber-950/90 border border-amber-500/60 px-3 py-2 text-xs text-amber-200 flex items-center justify-between gap-2">
+        <span id="rangeHintMsg"><strong>ክልል ምረጥ:</strong> የመጀመሪያውን አያ ይንኩ፣ ከዚያ ወደታች ወይም ወደላይ አሸራተው የመጨረሻውን አያ ይንኩ።</span>
+        <button id="exitRangeModeBtn" type="button" class="px-2 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 text-[11px] font-bold shrink-0">ዝጋ</button>
+      </div>
+
+      <section id="rangeActionBar" class="hidden sticky top-12 z-20 bg-[#1f1b12]/95 backdrop-blur-md border border-amber-500/70 text-amber-100 rounded-xl p-2.5 shadow-lg flex flex-wrap items-center justify-between gap-2">
+        <p id="rangeSummaryText" class="text-xs font-bold text-amber-200">ከአያ 1 እስከ አያ 5 ተመርጧል</p>
+        <div class="flex items-center gap-1.5">
+          <button id="playRangeBtn" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
+            <i data-lucide="play" class="w-3.5 h-3.5"></i>
+            <span>አስቀራ</span>
+          </button>
+          <button id="markRangeLearnedBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 text-emerald-300 text-xs font-semibold transition">
+            <i data-lucide="check" class="w-3.5 h-3.5"></i>
+            <span>ተምሬዋለሁ</span>
+          </button>
+          <button id="clearRangeBtn" type="button" class="p-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-300 transition" title="አጽዳ">
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </section>
+
+      <!-- Sticky Live Amharic Translation Strip (Always visible while scrolling!) -->
+      <div id="liveTranslationCard" class="hidden sticky top-12 z-20 sticky-trans-card backdrop-blur-md rounded-xl border px-3.5 py-2 text-xs shadow-lg">
+        <div class="flex items-center justify-between gap-2 mb-0.5">
+          <span id="liveTransHeader" class="text-[11px] font-bold text-emerald-500">አያ 1 — ትርጉም</span>
+          <button id="markCurrentLearnedBtn" type="button" class="text-[11px] font-semibold text-emerald-500 hover:opacity-80">ተምሬዋለሁ ✓</button>
+        </div>
+        <p id="liveTransBody" class="leading-relaxed max-h-20 overflow-y-auto"></p>
+      </div>
+
+      <!-- CLEAN AIRY MUSHAF PAGE -->
+      <section class="mushaf-page rounded-2xl px-2 sm:px-6 py-3.5 sm:py-5 shadow-lg">
+        <div class="surah-ornate-banner rounded-xl py-2 px-4 mb-3 text-center">
+          <p id="mushafBannerArabic" class="font-arabic text-2xl sm:text-3xl font-bold text-[#e2f1ea]" dir="rtl">سُورَةُ البقرة</p>
+        </div>
+
+        <div id="bismillahBanner" class="text-center mb-4 pb-2 border-b border-stone-800/60">
+          <p class="font-arabic text-2xl sm:text-3xl leading-relaxed" dir="rtl">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
+        </div>
+
+        <div id="ayahLoadingState" class="py-16 text-center">
+          <div class="inline-block w-7 h-7 border-3 border-emerald-800 border-t-emerald-400 rounded-full animate-spin mb-2"></div>
+          <p class="text-xs text-stone-400">ሙስሐፉ እየተጫነ ነው...</p>
+        </div>
+
+        <div id="ayahErrorState" class="hidden bg-red-950/40 rounded-xl border border-red-800/70 p-5 text-center space-y-2.5">
+          <i data-lucide="wifi-off" class="w-7 h-7 text-red-400 mx-auto"></i>
+          <p class="text-xs font-semibold text-red-200">ሱራውን ከኢንተርኔት ማምጣት አልተቻለም</p>
+          <p id="ayahErrorDetail" class="text-[11px] text-red-300"></p>
+          <button id="retryLoadBtn" type="button" class="px-4 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-bold">እንደገና ሞክር</button>
+        </div>
+
+        <div id="mushafFlowContainer" class="mushaf-text-flow"></div>
+      </section>
+
+      <!-- Prev / Next Surah -->
+      <div class="flex items-center justify-between pt-1">
+        <button id="prevSurahBtn" type="button" class="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-[#181918] hover:bg-stone-800 border border-stone-800 text-xs font-semibold text-stone-200 disabled:opacity-40">
+          <i data-lucide="chevron-left" class="w-4 h-4"></i>
+          <span>ቀዳሚ ሱራ</span>
+        </button>
+        <button id="nextSurahBtn" type="button" class="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold disabled:opacity-40">
+          <span>ቀጣይ ሱራ</span>
+          <i data-lucide="chevron-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <!-- EXPANDABLE POPOVER PANEL (Opens above bottom bar when tapping an icon) -->
+  <div id="popoverBackdrop" class="fixed inset-0 z-30 bg-black/40 hidden"></div>
+  <div id="bottomPopover" class="app-popover fixed bottom-20 inset-x-2 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 sm:w-[440px] z-40 hidden bg-[#1d1f1d] text-stone-100 rounded-2xl border border-stone-700 shadow-2xl p-3.5">
+    <div class="flex items-center justify-between mb-2.5 pb-2 border-b border-stone-800">
+      <span id="popoverTitle" class="text-xs font-bold text-emerald-300">ቅንብር</span>
+      <button id="closePopoverBtn" type="button" class="p-1 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-300">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+    <div id="popoverContent" class="space-y-2"></div>
+  </div>
+
+  <!-- STICKY COMPACT BOTTOM ICON BAR (Matches Reference App) -->
+  <footer class="app-footer fixed bottom-0 inset-x-0 z-30 bg-[#141514]/95 backdrop-blur-md text-stone-100 border-t border-stone-800 shadow-2xl">
+    <!-- Thin Audio Progress Track -->
+    <div class="w-full h-1 bg-stone-800 cursor-pointer" id="audioProgressTrack">
+      <div id="audioProgressFill" class="h-full bg-emerald-500 w-0 transition-all duration-100"></div>
+    </div>
+
+    <!-- Now Playing Mini Strip -->
+    <div class="max-w-5xl mx-auto px-3 pt-1.5 flex items-center justify-between text-[11px] text-stone-400">
+      <span id="playerTitle" class="truncate font-medium text-stone-200">ማንኛውንም ቃል ወይም አያ ይንኩ</span>
+      <span id="playerMetaMini" class="shrink-0 ml-2 text-emerald-400 font-semibold">ሱደይስ • 1x • 1x</span>
+    </div>
+
+    <!-- 5 Compact Icon Controls -->
+    <div class="max-w-5xl mx-auto px-2 py-2 grid grid-cols-5 gap-1 text-center">
+      <!-- Play / Pause -->
+      <button id="playerPlayPauseBtn" type="button" class="flex flex-col items-center justify-center py-1 rounded-xl hover:bg-stone-800/80 transition">
+        <div class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center mb-0.5 shadow-sm">
+          <i id="playPauseIcon" data-lucide="play" class="w-4 h-4"></i>
+        </div>
+        <span id="playBtnLabel" class="text-[10px] font-semibold text-stone-200">አስቀራ</span>
+      </button>
+
+      <!-- Mode (Word / Ayah / Range) -->
+      <button id="openModePopoverBtn" type="button" class="flex flex-col items-center justify-center py-1 rounded-xl hover:bg-stone-800/80 transition">
+        <div class="w-8 h-8 rounded-full bg-stone-800 text-sky-400 flex items-center justify-center mb-0.5">
+          <i data-lucide="mouse-pointer-click" class="w-4 h-4"></i>
+        </div>
+        <span id="modeBtnLabel" class="text-[10px] font-semibold text-stone-300">ቃል በቃል</span>
+      </button>
+
+      <!-- Qari (5 Reciters) -->
+      <button id="openQariPopoverBtn" type="button" class="flex flex-col items-center justify-center py-1 rounded-xl hover:bg-stone-800/80 transition">
+        <div class="w-8 h-8 rounded-full bg-stone-800 text-emerald-400 flex items-center justify-center mb-0.5">
+          <i data-lucide="mic" class="w-4 h-4"></i>
+        </div>
+        <span id="qariBtnLabel" class="text-[10px] font-semibold text-stone-300 truncate max-w-full px-1">ሱደይስ</span>
+      </button>
+
+      <!-- Speed (0.5 - 3x) -->
+      <button id="openSpeedPopoverBtn" type="button" class="flex flex-col items-center justify-center py-1 rounded-xl hover:bg-stone-800/80 transition">
+        <div class="w-8 h-8 rounded-full bg-stone-800 text-amber-400 flex items-center justify-center mb-0.5">
+          <i data-lucide="gauge" class="w-4 h-4"></i>
+        </div>
+        <span id="speedBtnLabel" class="text-[10px] font-semibold text-stone-300">1x ፍጥነት</span>
+      </button>
+
+      <!-- Repeat (1-4 & Infinity) -->
+      <button id="openRepeatPopoverBtn" type="button" class="flex flex-col items-center justify-center py-1 rounded-xl hover:bg-stone-800/80 transition">
+        <div class="w-8 h-8 rounded-full bg-stone-800 text-purple-400 flex items-center justify-center mb-0.5">
+          <i data-lucide="repeat" class="w-4 h-4"></i>
+        </div>
+        <span id="repeatBtnLabel" class="text-[10px] font-semibold text-stone-300">1x ድግግሞሽ</span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- Toast -->
+  <div id="toastBox" class="fixed top-14 right-3 z-50 hidden max-w-xs bg-stone-900 text-white text-xs font-medium px-3.5 py-2 rounded-xl shadow-xl border border-stone-700"></div>
+
+  <script>
+    // =========================================================================
+    // 1. GROUNDED DATA: Surahs 2 (Al-Baqara) to 112 (Al-Ikhlas)
+    // =========================================================================
+    const SURAHS = [
+      { n: 2, ar: "البقرة", en: "Al-Baqarah", am: "አል-በቀራ", ayahs: 286 },
+      { n: 3, ar: "آل عمران", en: "Aal-i-Imraan", am: "አሊ-ኢምራን", ayahs: 200 },
+      { n: 4, ar: "النساء", en: "An-Nisaa", am: "አን-ኒሳእ", ayahs: 176 },
+      { n: 5, ar: "المائدة", en: "Al-Maaida", am: "አል-ማኢዳ", ayahs: 120 },
+      { n: 6, ar: "الأنعام", en: "Al-An'aam", am: "አል-አንዓም", ayahs: 165 },
+      { n: 7, ar: "الأعراف", en: "Al-A'raaf", am: "አል-አዕራፍ", ayahs: 206 },
+      { n: 8, ar: "الأنفال", en: "Al-Anfaal", am: "አል-አንፋል", ayahs: 75 },
+      { n: 9, ar: "التوبة", en: "At-Tawba", am: "አት-ተውባ", ayahs: 129 },
+      { n: 10, ar: "يونس", en: "Yunus", am: "ዩኑስ", ayahs: 109 },
+      { n: 11, ar: "هود", en: "Hud", am: "ሁድ", ayahs: 123 },
+      { n: 12, ar: "يوسف", en: "Yusuf", am: "ዩሱፍ", ayahs: 111 },
+      { n: 13, ar: "الرعد", en: "Ar-Ra'd", am: "አር-ረዕድ", ayahs: 43 },
+      { n: 14, ar: "ابراهيم", en: "Ibrahim", am: "ኢብራሂም", ayahs: 52 },
+      { n: 15, ar: "الحجر", en: "Al-Hijr", am: "አል-ሒጅር", ayahs: 99 },
+      { n: 16, ar: "النحل", en: "An-Nahl", am: "አን-ነሕል", ayahs: 128 },
+      { n: 17, ar: "الإسراء", en: "Al-Israa", am: "አል-ኢስራእ", ayahs: 111 },
+      { n: 18, ar: "الكهف", en: "Al-Kahf", am: "አል-ከህፍ", ayahs: 110 },
+      { n: 19, ar: "مريم", en: "Maryam", am: "መርየም", ayahs: 98 },
+      { n: 20, ar: "طه", en: "Taa-Haa", am: "ጣሀ", ayahs: 135 },
+      { n: 21, ar: "الأنبياء", en: "Al-Anbiyaa", am: "አል-አንቢያእ", ayahs: 112 },
+      { n: 22, ar: "الحج", en: "Al-Hajj", am: "አል-ሐጅ", ayahs: 78 },
+      { n: 23, ar: "المؤمنون", en: "Al-Muminoon", am: "አል-ሙእሚኑን", ayahs: 118 },
+      { n: 24, ar: "النور", en: "An-Noor", am: "አን-ኑር", ayahs: 64 },
+      { n: 25, ar: "الفرقان", en: "Al-Furqaan", am: "አል-ፉርቃን", ayahs: 77 },
+      { n: 26, ar: "الشعراء", en: "Ash-Shu'araa", am: "አሽ-ሹዓራእ", ayahs: 227 },
+      { n: 27, ar: "النمل", en: "An-Naml", am: "አን-ነምል", ayahs: 93 },
+      { n: 28, ar: "القصص", en: "Al-Qasas", am: "አል-ቀሰስ", ayahs: 88 },
+      { n: 29, ar: "العنكبوت", en: "Al-Ankaboot", am: "አል-ዓንከቡት", ayahs: 69 },
+      { n: 30, ar: "الروم", en: "Ar-Room", am: "አር-ሩም", ayahs: 60 },
+      { n: 31, ar: "لقمان", en: "Luqman", am: "ሉቅማን", ayahs: 34 },
+      { n: 32, ar: "السجدة", en: "As-Sajda", am: "አስ-ሰጅዳ", ayahs: 30 },
+      { n: 33, ar: "الأحزاب", en: "Al-Ahzaab", am: "አል-አሕዛብ", ayahs: 73 },
+      { n: 34, ar: "سبإ", en: "Saba", am: "ሰበእ", ayahs: 54 },
+      { n: 35, ar: "فاطر", en: "Faatir", am: "ፋጢር", ayahs: 45 },
+      { n: 36, ar: "يس", en: "Yaseen", am: "ያሲን", ayahs: 83 },
+      { n: 37, ar: "الصافات", en: "As-Saaffaat", am: "አስ-ሳፍፋት", ayahs: 182 },
+      { n: 38, ar: "ص", en: "Saad", am: "ሷድ", ayahs: 88 },
+      { n: 39, ar: "الزمر", en: "Az-Zumar", am: "አዝ-ዙመር", ayahs: 75 },
+      { n: 40, ar: "غافر", en: "Al-Ghaafir", am: "ጋፊር", ayahs: 85 },
+      { n: 41, ar: "فصلت", en: "Fussilat", am: "ፉሲለት", ayahs: 54 },
+      { n: 42, ar: "الشورى", en: "Ash-Shura", am: "አሽ-ሹራ", ayahs: 53 },
+      { n: 43, ar: "الزخرف", en: "Az-Zukhruf", am: "አዝ-ዙኽሩፍ", ayahs: 89 },
+      { n: 44, ar: "الدخان", en: "Ad-Dukhaan", am: "አድ-ዱኻን", ayahs: 59 },
+      { n: 45, ar: "الجاثية", en: "Al-Jaathiya", am: "አል-ጃሲያ", ayahs: 37 },
+      { n: 46, ar: "الأحقاف", en: "Al-Ahqaf", am: "አል-አሕቃፍ", ayahs: 35 },
+      { n: 47, ar: "محمد", en: "Muhammad", am: "ሙሐመድ", ayahs: 38 },
+      { n: 48, ar: "الفتح", en: "Al-Fath", am: "አል-ፈትሕ", ayahs: 29 },
+      { n: 49, ar: "الحجرات", en: "Al-Hujuraat", am: "አል-ሑጁራት", ayahs: 18 },
+      { n: 50, ar: "ق", en: "Qaaf", am: "ቃፍ", ayahs: 45 },
+      { n: 51, ar: "الذاريات", en: "Adh-Dhaariyat", am: "አዝ-ዛሪያት", ayahs: 60 },
+      { n: 52, ar: "الطور", en: "At-Tur", am: "አጥ-ጡር", ayahs: 49 },
+      { n: 53, ar: "النجم", en: "An-Najm", am: "አን-ነጅም", ayahs: 62 },
+      { n: 54, ar: "القمر", en: "Al-Qamar", am: "አል-ቀመር", ayahs: 55 },
+      { n: 55, ar: "الرحمن", en: "Ar-Rahmaan", am: "አር-ረሕማን", ayahs: 78 },
+      { n: 56, ar: "الواقعة", en: "Al-Waaqia", am: "አል-ዋቂዓ", ayahs: 96 },
+      { n: 57, ar: "الحديد", en: "Al-Hadid", am: "አል-ሐዲድ", ayahs: 29 },
+      { n: 58, ar: "المجادلة", en: "Al-Mujaadila", am: "አል-ሙጃደላ", ayahs: 22 },
+      { n: 59, ar: "الحشر", en: "Al-Hashr", am: "አል-ሐሽር", ayahs: 24 },
+      { n: 60, ar: "الممتحنة", en: "Al-Mumtahana", am: "አል-ሙምተሐና", ayahs: 13 },
+      { n: 61, ar: "الصف", en: "As-Saff", am: "አስ-ሰፍ", ayahs: 14 },
+      { n: 62, ar: "الجمعة", en: "Al-Jumu'a", am: "አል-ጁሙዓ", ayahs: 11 },
+      { n: 63, ar: "المنافقون", en: "Al-Munaafiqoon", am: "አል-ሙናፊቁን", ayahs: 11 },
+      { n: 64, ar: "التغابن", en: "At-Taghaabun", am: "አት-ተጋቡን", ayahs: 18 },
+      { n: 65, ar: "الطلاق", en: "At-Talaaq", am: "አጥ-ጠላቅ", ayahs: 12 },
+      { n: 66, ar: "التحريم", en: "At-Tahrim", am: "አት-ተሕሪም", ayahs: 12 },
+      { n: 67, ar: "الملك", en: "Al-Mulk", am: "አል-ሙልክ", ayahs: 30 },
+      { n: 68, ar: "القلم", en: "Al-Qalam", am: "አል-ቀለም", ayahs: 52 },
+      { n: 69, ar: "الحاقة", en: "Al-Haaqqa", am: "አል-ሓቅቃ", ayahs: 52 },
+      { n: 70, ar: "المعارج", en: "Al-Ma'aarij", am: "አል-መዓሪጅ", ayahs: 44 },
+      { n: 71, ar: "نوح", en: "Nooh", am: "ኑሕ", ayahs: 28 },
+      { n: 72, ar: "الجن", en: "Al-Jinn", am: "አል-ጂን", ayahs: 28 },
+      { n: 73, ar: "المزمل", en: "Al-Muzzammil", am: "አል-ሙዘሚል", ayahs: 20 },
+      { n: 74, ar: "المدثر", en: "Al-Muddaththir", am: "አል-ሙደሲር", ayahs: 56 },
+      { n: 75, ar: "القيامة", en: "Al-Qiyaama", am: "አል-ቂያማ", ayahs: 40 },
+      { n: 76, ar: "الإنسان", en: "Al-Insaan", am: "አል-ኢንሳን", ayahs: 31 },
+      { n: 77, ar: "المرسلات", en: "Al-Mursalaat", am: "አል-ሙርሰላት", ayahs: 50 },
+      { n: 78, ar: "النبإ", en: "An-Naba", am: "አን-ነበእ", ayahs: 40 },
+      { n: 79, ar: "النازعات", en: "An-Naazi'aat", am: "አን-ናዚዓት", ayahs: 46 },
+      { n: 80, ar: "عبس", en: "Abasa", am: "ዓበሰ", ayahs: 42 },
+      { n: 81, ar: "التكوير", en: "At-Takwir", am: "አት-ተክዊር", ayahs: 29 },
+      { n: 82, ar: "الإنفطار", en: "Al-Infitaar", am: "አል-ኢንፊጣር", ayahs: 19 },
+      { n: 83, ar: "المطففين", en: "Al-Mutaffifin", am: "አል-ሙጦፊፊን", ayahs: 36 },
+      { n: 84, ar: "الإنشقاق", en: "Al-Inshiqaaq", am: "አል-ኢንሺቃቅ", ayahs: 25 },
+      { n: 85, ar: "البروج", en: "Al-Burooj", am: "አል-ቡሩጅ", ayahs: 22 },
+      { n: 86, ar: "الطارق", en: "At-Taariq", am: "አጥ-ጧሪቅ", ayahs: 17 },
+      { n: 87, ar: "الأعلى", en: "Al-A'laa", am: "አል-አዕላ", ayahs: 19 },
+      { n: 88, ar: "الغاشية", en: "Al-Ghaashiya", am: "አል-ጋሺያ", ayahs: 26 },
+      { n: 89, ar: "الفجر", en: "Al-Fajr", am: "አል-ፈጅር", ayahs: 30 },
+      { n: 90, ar: "البلد", en: "Al-Balad", am: "አል-በለድ", ayahs: 20 },
+      { n: 91, ar: "الشمس", en: "Ash-Shams", am: "አሽ-ሸምስ", ayahs: 15 },
+      { n: 92, ar: "الليل", en: "Al-Lail", am: "አል-ለይል", ayahs: 21 },
+      { n: 93, ar: "الضحى", en: "Ad-Dhuhaa", am: "አድ-ዱሐ", ayahs: 11 },
+      { n: 94, ar: "الشرح", en: "Ash-Sharh", am: "አሽ-ሸርሕ", ayahs: 8 },
+      { n: 95, ar: "التين", en: "At-Tin", am: "አት-ቲን", ayahs: 8 },
+      { n: 96, ar: "العلق", en: "Al-Alaq", am: "አል-ዓለቅ", ayahs: 19 },
+      { n: 97, ar: "القدر", en: "Al-Qadr", am: "አል-ቀድር", ayahs: 5 },
+      { n: 98, ar: "البينة", en: "Al-Bayyina", am: "አል-በይና", ayahs: 8 },
+      { n: 99, ar: "الزلزلة", en: "Az-Zalzala", am: "አዝ-ዘልዘላ", ayahs: 8 },
+      { n: 100, ar: "العاديات", en: "Al-Aadiyaat", am: "አል-ዓዲያት", ayahs: 11 },
+      { n: 101, ar: "القارعة", en: "Al-Qaari'a", am: "አል-ቃሪዓ", ayahs: 11 },
+      { n: 102, ar: "التكاثر", en: "At-Takaathur", am: "አት-ተካሱር", ayahs: 8 },
+      { n: 103, ar: "العصر", en: "Al-Asr", am: "አል-ዓስር", ayahs: 3 },
+      { n: 104, ar: "الهمزة", en: "Al-Humaza", am: "አል-ሁመዛ", ayahs: 9 },
+      { n: 105, ar: "الفيل", en: "Al-Fil", am: "አል-ፊል", ayahs: 5 },
+      { n: 106, ar: "قريش", en: "Quraish", am: "ቁረይሽ", ayahs: 4 },
+      { n: 107, ar: "الماعون", en: "Al-Maa'un", am: "አል-ማዑን", ayahs: 7 },
+      { n: 108, ar: "الكوثر", en: "Al-Kawthar", am: "አል-ከውሰር", ayahs: 3 },
+      { n: 109, ar: "الكافرون", en: "Al-Kaafiroon", am: "አል-ካፊሩን", ayahs: 6 },
+      { n: 110, ar: "النصر", en: "An-Nasr", am: "አን-ነስር", ayahs: 3 },
+      { n: 111, ar: "المسد", en: "Al-Masad", am: "አል-መሰድ", ayahs: 5 },
+      { n: 112, ar: "الإخلاص", en: "Al-Ikhlaas", am: "አል-ኢኽላስ (ቁል ሁወላሁ)", ayahs: 4 }
+    ];
+
+    const RECITERS = [
+      { id: "ar.abdurrahmaansudais", qdcId: 3, shortAm: "ሱደይስ", nameAm: "ሼኽ አብዱራህማን አስ-ሱደይስ", nameAr: "السديس", fallbackFolder: "Abdurrahmaan_As-Sudais_192kbps" },
+      { id: "ar.alafasy", qdcId: 7, shortAm: "አል-አፋሲ", nameAm: "ሼኽ ሚሻሪ ራሺድ አል-አፋሲ", nameAr: "العفاسي", fallbackFolder: "Alafasy_128kbps" },
+      { id: "ar.husary", qdcId: 6, shortAm: "አል-ሁሰሪ", nameAm: "ሼኽ ማህሙድ አል-ሁሰሪ", nameAr: "الحصري", fallbackFolder: "Husary_128kbps" },
+      { id: "ar.abdulbasitmurattal", qdcId: 2, shortAm: "አብዱል ባሲጥ", nameAm: "ሼኽ አብዱል ባሲጥ", nameAr: "عبد الباسط", fallbackFolder: "Abdul_Basit_Murattal_192kbps" },
+      { id: "ar.minshawi", qdcId: 9, shortAm: "አል-ሚንሻዊ", nameAm: "ሼኽ ሲዲቅ አል-ሚንሻዊ", nameAr: "المنشاوي", fallbackFolder: "Minshawy_Murattal_128kbps" }
+    ];
+
+    const REPEAT_OPTIONS = [
+      { value: 1, label: "1x" },
+      { value: 2, label: "2x" },
+      { value: 3, label: "3x" },
+      { value: 4, label: "4x" },
+      { value: "inf", label: "∞" }
+    ];
+
+    const SPEED_OPTIONS = [
+      { value: 0.5, label: "0.5x" },
+      { value: 0.6, label: "0.6x" },
+      { value: 0.7, label: "0.7x" },
+      { value: 1.0, label: "1x (ኖርማል)" },
+      { value: 1.5, label: "1.5x" },
+      { value: 2.0, label: "2x" },
+      { value: 2.5, label: "2.5x" },
+      { value: 3.0, label: "3x" }
+    ];
+
+    const STORAGE_KEY = "quran_memorizer_progress_v3";
+
+    // =========================================================================
+    // 2. STATE & DUAL-BUFFER AUDIO ENGINE
+    // =========================================================================
+    const state = {
+      currentSurah: 2,
+      reciter: "ar.abdurrahmaansudais",
+      speed: 1.0,
+      repeat: 1,
+      showTranslation: true,
+      theme: "dark",
+      mode: "word", // 'word' | 'tap' | 'drag'
+
+      rangeStart: null,
+      rangeEnd: null,
+      tapRangeFirst: null,
+
+      isPlaying: false,
+      playMode: "word",
+      playingAyah: null,
+      lastViewedAyah: null,
+      bookmarkedAyah: null,
+      playingWord: null,
+      currentIteration: 1,
+      usedFallbackForCurrent: false,
+      activePopover: null,
+
+      cache: {},
+      currentAyahs: [],
+      memorized: {},
+      lastPosition: null
+    };
+
+    const audio = new Audio();
+    audio.preload = "auto";
+    let transitionTimer = null;
+    let fadeRafId = null;
+    const segmentAudio = new Audio();
+    segmentAudio.preload = "auto";
+    let segmentEndSec = null;
+    let segmentRafId = null;
+    const segmentsCache = {}; // `${surah}_${qdcId}` -> { audioUrl, verses: { [ayah]: { fromMs, toMs, segs } } }
+    // =========================================================================
+    // OFFLINE STORAGE (IndexedDB for Surahs Text & Audio Blobs)
+    // =========================================================================
+    const DB_NAME = "quran_offline_v1";
+    let dbPromise = null;
+    const offlineSurahSet = new Set();
+
+    function getDB() {
+      if (dbPromise) return dbPromise;
+      dbPromise = new Promise(resolve => {
+        try {
+          if (!window.indexedDB) return resolve(null);
+          const req = indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = e => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains("surahs")) db.createObjectStore("surahs", { keyPath: "surahNum" });
+            if (!db.objectStoreNames.contains("audioBlobs")) db.createObjectStore("audioBlobs", { keyPath: "url" });
+          };
+          req.onsuccess = e => resolve(e.target.result);
+          req.onerror = () => resolve(null);
+        } catch (err) {
+          resolve(null);
+        }
+      });
+      return dbPromise;
+    }
+
+    async function idbGet(storeName, key) {
+      const db = await getDB();
+      if (!db) return null;
+      return new Promise(resolve => {
+        try {
+          const tx = db.transaction(storeName, "readonly");
+          const req = tx.objectStore(storeName).get(key);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        } catch (e) { resolve(null); }
+      });
+    }
+
+    async function idbPut(storeName, value) {
+      const db = await getDB();
+      if (!db) return false;
+      return new Promise(resolve => {
+        try {
+          const tx = db.transaction(storeName, "readwrite");
+          tx.objectStore(storeName).put(value);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch (e) { resolve(false); }
+      });
+    }
+
+    async function refreshOfflineSurahIndex() {
+      const db = await getDB();
+      if (!db) return;
+      try {
+        const tx = db.transaction("surahs", "readonly");
+        const req = tx.objectStore("surahs").getAllKeys();
+        req.onsuccess = () => {
+          offlineSurahSet.clear();
+          for (const k of (req.result || [])) offlineSurahSet.add(Number(k));
+          renderSurahLists(document.getElementById("surahSearchDesktop").value || document.getElementById("surahSearchMobile").value || "");
+        };
+      } catch (e) {}
+    }
+
+    const blobCache = {}; // url -> blob:https://... (RAM-buffered MP3s for zero-stutter playback)
+    const blobInFlight = {}; // url -> Promise<string|null>
+
+    async function fetchAudioBlobUrl(url) {
+      if (!url) return null;
+      if (blobCache[url]) return blobCache[url];
+      if (blobInFlight[url]) return blobInFlight[url];
+      blobInFlight[url] = (async () => {
+        try {
+          // 1. Check IndexedDB offline audio store first
+          const stored = await idbGet("audioBlobs", url);
+          if (stored && stored.blob) {
+            const objUrl = URL.createObjectURL(stored.blob);
+            blobCache[url] = objUrl;
+            delete blobInFlight[url];
+            return objUrl;
+          }
+          // 2. Otherwise fetch from network and save to IndexedDB for offline reuse
+          const r = await fetch(url);
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          const blob = await r.blob();
+          idbPut("audioBlobs", { url, blob });
+          const objUrl = URL.createObjectURL(blob);
+          blobCache[url] = objUrl;
+          // Cap cache size to 45 ayahs to keep memory light
+          const keys = Object.keys(blobCache);
+          if (keys.length > 45) {
+            const oldKey = keys[0];
+            try { URL.revokeObjectURL(blobCache[oldKey]); } catch (e) {}
+            delete blobCache[oldKey];
+          }
+          delete blobInFlight[url];
+          return objUrl;
+        } catch (e) {
+          delete blobInFlight[url];
+          return null;
+        }
+      })();
+      return blobInFlight[url];
+    }
+
+    function preloadUrl(url) {
+      if (!url || blobCache[url] || blobInFlight[url]) return;
+      fetchAudioBlobUrl(url);
+    }
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("quran_memorizer_progress_v2");
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          if (parsed.reciter && RECITERS.some(r => r.id === parsed.reciter)) state.reciter = parsed.reciter;
+          if (typeof parsed.speed === "number") state.speed = parsed.speed;
+          if (parsed.repeat === "inf" || [1, 2, 3, 4].includes(parsed.repeat)) state.repeat = parsed.repeat;
+          if (typeof parsed.showTranslation === "boolean") state.showTranslation = parsed.showTranslation;
+          if (parsed.theme === "light" || parsed.theme === "dark") state.theme = parsed.theme;
+          if (parsed.memorized && typeof parsed.memorized === "object") state.memorized = parsed.memorized;
+          if (parsed.lastPosition && parsed.lastPosition.surah >= 2 && parsed.lastPosition.surah <= 112) {
+            state.lastPosition = parsed.lastPosition;
+          }
+        }
+      } catch (e) {}
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          reciter: state.reciter,
+          speed: state.speed,
+          repeat: state.repeat,
+          showTranslation: state.showTranslation,
+          theme: state.theme,
+          memorized: state.memorized,
+          lastPosition: state.lastPosition
+        }));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById("toastBox");
+      box.textContent = msg;
+      box.classList.remove("hidden");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => box.classList.add("hidden"), 2500);
+    }
+
+    function pad3(num) {
+      return String(num).padStart(3, "0");
+    }
+
+    function toArabicIndic(num) {
+      const digits = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
+      return String(num).replace(/\d/g, d => digits[Number(d)]);
+    }
+
+    // =========================================================================
+    // 3. DATA FETCHING (Quran.com Exact WBW + AlQuran Cloud Audio/Amharic)
+    // =========================================================================
+    function getFallbackAudioUrl(surahNum, ayahNum, reciterId) {
+      const rec = RECITERS.find(r => r.id === reciterId) || RECITERS[0];
+      return `https://everyayah.com/data/${rec.fallbackFolder}/${pad3(surahNum)}${pad3(ayahNum)}.mp3`;
+    }
+
+    function getWordAudioUrl(surahNum, ayahNum, wordIdx) {
+      return `https://audio.qurancdn.com/wbw/${pad3(surahNum)}_${pad3(ayahNum)}_${pad3(wordIdx)}.mp3`;
+    }
+
+    function stripBismillah(text, surahNum, ayahNum) {
+      if (surahNum === 1 || surahNum === 9 || ayahNum !== 1) return text;
+      return text.replace(/^بِسْمِ\s+ٱ?للَّهِ\s+ٱ?لرَّحْمَ[ـٰ]?نِ\s+ٱ?لرَّحِيمِ\s*/u, "").trim();
+    }
+
+    function tokenizeArabicWordsFallback(text, surahNum, ayahNum) {
+      const rawTokens = text.trim().split(/\s+/);
+      const words = [];
+      const waqfOnlyRegex = /^[\u06D6-\u06ED\u06DE\u06E9]+$/;
+      let wordCounter = 0;
+      for (const tok of rawTokens) {
+        if (!tok) continue;
+        if (waqfOnlyRegex.test(tok) && words.length > 0) {
+          words[words.length - 1].text += " " + tok;
+        } else {
+          wordCounter += 1;
+          words.push({
+            text: tok,
+            audioUrl: getWordAudioUrl(surahNum, ayahNum, wordCounter)
+          });
+        }
+      }
+      return words;
+    }
+
+    const wordsCache = {};
+    async function fetchQuranComWords(surahNum) {
+      if (wordsCache[surahNum]) return wordsCache[surahNum];
+      try {
+        const firstRes = await fetch(`https://api.quran.com/api/v4/verses/by_chapter/${surahNum}?words=true&word_fields=text_uthmani,audio_url&per_page=50&page=1`);
+        if (!firstRes.ok) return null;
+        const firstJson = await firstRes.json();
+        const verses = [...(firstJson.verses || [])];
+        const totalPages = (firstJson.pagination && firstJson.pagination.total_pages) || 1;
+        if (totalPages > 1) {
+          const pagePromises = [];
+          for (let p = 2; p <= totalPages; p++) {
+            pagePromises.push(
+              fetch(`https://api.quran.com/api/v4/verses/by_chapter/${surahNum}?words=true&word_fields=text_uthmani,audio_url&per_page=50&page=${p}`)
+                .then(r => r.ok ? r.json() : null)
+            );
+          }
+          const pages = await Promise.all(pagePromises);
+          for (const pg of pages) {
+            if (pg && Array.isArray(pg.verses)) verses.push(...pg.verses);
+          }
+        }
+        const byAyah = {};
+        for (const v of verses) {
+          const ayahNum = v.verse_number;
+          const wordItems = [];
+          for (const w of (v.words || [])) {
+            if (w.char_type_name === "end") continue;
+            if (w.char_type_name === "pause" || !w.audio_url) {
+              if (wordItems.length > 0) {
+                wordItems[wordItems.length - 1].text += " " + (w.text_uthmani || "");
+              }
+              continue;
+            }
+            const spokenIdx = wordItems.length + 1;
+            wordItems.push({
+              text: w.text_uthmani || "",
+              audioUrl: getWordAudioUrl(surahNum, ayahNum, spokenIdx)
+            });
+          }
+          byAyah[ayahNum] = wordItems;
+        }
+        wordsCache[surahNum] = byAyah;
+        return byAyah;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function fetchSurahData(surahNum, reciterId) {
+      const cacheKey = `${surahNum}_${reciterId}`;
+      if (state.cache[cacheKey]) return state.cache[cacheKey];
+
+      try {
+        const url = `https://api.alquran.cloud/v1/surah/${surahNum}/editions/quran-uthmani,${reciterId},am.sadiq`;
+        const [res, quranComWords] = await Promise.all([
+          fetch(url),
+          fetchQuranComWords(surahNum)
+        ]);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        if (!json || json.code !== 200 || !Array.isArray(json.data) || json.data.length < 2) {
+          throw new Error("የሱራ መረጃ ትክክል አይደለም");
+        }
+
+        const textEd = json.data[0];
+        const audioEd = json.data[1];
+        const transEd = json.data[2] || null;
+
+        const ayahs = textEd.ayahs.map((a, idx) => {
+          const arabicText = stripBismillah(a.text, surahNum, a.numberInSurah);
+          const exactWords = (quranComWords && quranComWords[a.numberInSurah] && quranComWords[a.numberInSurah].length > 0)
+            ? quranComWords[a.numberInSurah]
+            : tokenizeArabicWordsFallback(arabicText, surahNum, a.numberInSurah);
+
+          return {
+            numberInSurah: a.numberInSurah,
+            text: arabicText,
+            words: exactWords,
+            audio: (audioEd.ayahs[idx] && audioEd.ayahs[idx].audio) ? audioEd.ayahs[idx].audio : getFallbackAudioUrl(surahNum, a.numberInSurah, reciterId),
+            translation: (transEd && transEd.ayahs[idx]) ? transEd.ayahs[idx].text : ""
+          };
+        });
+
+        state.cache[cacheKey] = ayahs;
+        // Auto-save Surah text & words to IndexedDB for offline access
+        idbPut("surahs", { surahNum, ayahs }).then(() => {
+          offlineSurahSet.add(surahNum);
+        });
+        fetchQdcSegments(surahNum, reciterId);
+        return ayahs;
+      } catch (networkErr) {
+        // Offline Fallback: Load from IndexedDB if previously opened or downloaded!
+        const stored = await idbGet("surahs", surahNum);
+        if (stored && Array.isArray(stored.ayahs)) {
+          const offlineAyahs = stored.ayahs.map(a => ({
+            ...a,
+            audio: getFallbackAudioUrl(surahNum, a.numberInSurah, reciterId)
+          }));
+          state.cache[cacheKey] = offlineAyahs;
+          showToast("ኦፍላይን ሁነታ — ከተቀመጠው መረጃ ተከፍቷል");
+          return offlineAyahs;
+        }
+        throw networkErr;
+      }
+    }
+
+    async function fetchQdcSegments(surahNum, reciterId) {
+      const rec = RECITERS.find(r => r.id === reciterId) || RECITERS[1];
+      const qdcId = rec.qdcId || 7;
+      const key = `${surahNum}_${qdcId}`;
+      if (segmentsCache[key]) return segmentsCache[key];
+
+      const tryFetch = async (idToTry) => {
+        try {
+          const r = await fetch(`https://api.qurancdn.com/api/qdc/audio/reciters/${idToTry}/audio_files?chapter=${surahNum}&segments=true`);
+          if (!r.ok) return null;
+          const j = await r.json();
+          const af = j && j.audio_files && j.audio_files[0];
+          if (!af || !af.audio_url || !Array.isArray(af.verse_timings)) return null;
+          const verses = {};
+          let hasAnySegs = false;
+          for (const vt of af.verse_timings) {
+            const ayahNum = Number(String(vt.verse_key).split(":")[1]);
+            const segMap = {};
+            for (const seg of (vt.segments || [])) {
+              if (Array.isArray(seg) && seg.length >= 3) {
+                segMap[seg[0]] = [seg[1], seg[2]];
+                hasAnySegs = true;
+              }
+            }
+            verses[ayahNum] = { fromMs: vt.timestamp_from, toMs: vt.timestamp_to, segs: segMap };
+          }
+          return { qdcId: idToTry, audioUrl: af.audio_url, verses, hasAnySegs };
+        } catch (e) {
+          return null;
+        }
+      };
+
+      let data = await tryFetch(qdcId);
+      if (!data || !data.hasAnySegs) {
+        const fallback7 = qdcId !== 7 ? await tryFetch(7) : null;
+        if (fallback7 && fallback7.hasAnySegs) {
+          data = fallback7;
+        }
+      }
+      if (data) {
+        segmentsCache[key] = data;
+        if (surahNum === state.currentSurah && reciterId === state.reciter && data.audioUrl) {
+          if (segmentAudio.src !== data.audioUrl) {
+            segmentAudio.src = data.audioUrl;
+          }
+        }
+      }
+      return data;
+    }
+
+    // =========================================================================
+    // 4. UI RENDERING & POPOVER MENUS
+    // =========================================================================
+    function renderSurahLists(filterText = "") {
+      const q = filterText.trim().toLowerCase();
+      const filtered = SURAHS.filter(s =>
+        !q || String(s.n) === q || s.am.toLowerCase().includes(q) || s.en.toLowerCase().includes(q) || s.ar.includes(q)
+      );
+
+      const html = filtered.map(s => {
+        const isActive = s.n === state.currentSurah;
+        const learnedInSurah = countMemorizedInSurah(s.n);
+        return `
+          <button type="button" data-surah="${s.n}" class="surah-item-btn w-full text-left px-2.5 py-2 rounded-xl flex items-center justify-between gap-2 transition ${isActive ? 'bg-emerald-800 text-white' : 'hover:bg-stone-800/70 text-stone-200'}">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-6 h-6 rounded-md text-[11px] font-bold flex items-center justify-center shrink-0 ${isActive ? 'bg-amber-500 text-stone-950' : 'bg-stone-800 text-stone-300'}">${s.n}</span>
+              <div class="min-w-0">
+                <p class="text-xs font-bold truncate">${s.am}</p>
+                <p class="text-[10px] ${isActive ? 'text-emerald-200' : 'text-stone-400'} truncate">${s.ayahs} አያ${offlineSurahSet.has(s.n) ? ' • ኦፍላይን' : ''}${learnedInSurah > 0 ? ` • ${learnedInSurah} ✓` : ''}</p>
+              </div>
+            </div>
+            <span class="font-arabic text-base shrink-0 ${isActive ? 'text-amber-300' : 'text-emerald-400'}">${s.ar}</span>
+          </button>
+        `;
+      }).join("");
+
+      document.getElementById("surahListDesktop").innerHTML = html || `<p class="text-xs text-stone-500 text-center py-6">ሱራ አልተገኘም</p>`;
+      document.getElementById("surahListMobile").innerHTML = html || `<p class="text-xs text-stone-500 text-center py-6">ሱራ አልተገኘም</p>`;
+    }
+
+    function countMemorizedInSurah(surahNum) {
+      const prefix = `${surahNum}:`;
+      let count = 0;
+      for (const k in state.memorized) {
+        if (state.memorized[k] && k.startsWith(prefix)) count++;
+      }
+      return count;
+    }
+
+    function updateProgressBadges() {
+      const totalLearned = Object.values(state.memorized).filter(Boolean).length;
+      document.getElementById("overallProgressBadge").textContent = `${totalLearned} አያ`;
+      document.getElementById("overallProgressMobile").textContent = `${totalLearned} አያ ተምረዋል`;
+
+      const surahMeta = SURAHS.find(s => s.n === state.currentSurah);
+      if (surahMeta) {
+        document.getElementById("surahLearnedCount").textContent = `(${countMemorizedInSurah(surahMeta.n)}/${surahMeta.ayahs})`;
+      }
+
+      const resumeBtn = document.getElementById("resumeBtn");
+      if (state.lastPosition) {
+        const sMeta = SURAHS.find(s => s.n === state.lastPosition.surah);
+        if (sMeta) {
+          document.getElementById("resumeBtnText").textContent = `${sMeta.am} ${state.lastPosition.ayah}`;
+          resumeBtn.classList.remove("hidden");
+          resumeBtn.classList.add("inline-flex");
+        }
+      }
+    }
+
+    function applyTheme() {
+      document.body.classList.toggle("theme-light", state.theme === "light");
+      const icon = document.getElementById("themeIcon");
+      if (icon) {
+        icon.setAttribute("data-lucide", state.theme === "light" ? "moon" : "sun");
+        if (window.lucide) lucide.createIcons();
+      }
+    }
+
+    function openPopover(type) {
+      state.activePopover = type;
+      const pop = document.getElementById("bottomPopover");
+      const backdrop = document.getElementById("popoverBackdrop");
+      const title = document.getElementById("popoverTitle");
+      const content = document.getElementById("popoverContent");
+
+      if (type === "mode") {
+        title.textContent = "የመቅሪያ ሁነታ እና ክልል";
+        const maxAyah = state.currentAyahs.length || 286;
+        const defStart = state.rangeStart || state.playingAyah || 1;
+        const defEnd = state.rangeEnd || Math.min(maxAyah, defStart + 4);
+        content.innerHTML = `
+          <div class="grid grid-cols-2 gap-2 mb-2.5">
+            <button type="button" data-pop-mode="word" class="text-left p-2.5 rounded-xl border transition ${state.mode === 'word' ? 'bg-sky-900/60 border-sky-400 text-white' : 'bg-stone-900 border-stone-800 text-stone-300 hover:bg-stone-800'}">
+              <p class="text-xs font-bold">ቃል በቃል</p>
+              <p class="text-[10px] text-stone-400 mt-0.5">የነኩትን ቃል ብቻ</p>
+            </button>
+            <button type="button" data-pop-mode="tap" class="text-left p-2.5 rounded-xl border transition ${state.mode === 'tap' ? 'bg-emerald-900/60 border-emerald-500 text-white' : 'bg-stone-900 border-stone-800 text-stone-300 hover:bg-stone-800'}">
+              <p class="text-xs font-bold">አያ በአያ</p>
+              <p class="text-[10px] text-stone-400 mt-0.5">ቃሉን እየተከተለ ያስቀራል</p>
+            </button>
+          </div>
+          <div class="p-3 rounded-xl bg-stone-900 border border-stone-700 space-y-2.5">
+            <p class="text-xs font-bold text-amber-300">ክልል መርጠው ያስቀሩ (ከአያ — እስከ አያ)</p>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[10px] text-stone-400 mb-1">ከአያ (መጀመሪያ)</label>
+                <input id="rangeInputStart" type="number" min="1" max="${maxAyah}" value="${defStart}" class="w-full px-2.5 py-1.5 rounded-lg bg-stone-800 border border-stone-600 text-white text-sm font-bold text-center focus:outline-none focus:border-amber-400" />
+              </div>
+              <div>
+                <label class="block text-[10px] text-stone-400 mb-1">እስከ አያ (መጨረሻ)</label>
+                <input id="rangeInputEnd" type="number" min="1" max="${maxAyah}" value="${defEnd}" class="w-full px-2.5 py-1.5 rounded-lg bg-stone-800 border border-stone-600 text-white text-sm font-bold text-center focus:outline-none focus:border-amber-400" />
+              </div>
+            </div>
+            <button id="applyRangePickerBtn" type="button" class="w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 text-xs font-bold transition">
+              ▶ የተመረጡትን አስቀራ
+            </button>
+          </div>
+        `;
+      } else if (type === "qari") {
+        title.textContent = "ቃሪ ይምረጡ (5 ቃሪዎች)";
+        content.innerHTML = RECITERS.map(r => `
+          <button type="button" data-pop-qari="${r.id}" class="w-full flex items-center justify-between p-2.5 rounded-xl border transition ${state.reciter === r.id ? 'bg-emerald-900/60 border-emerald-500 text-white' : 'bg-stone-900 border-stone-800 text-stone-300 hover:bg-stone-800'}">
+            <span class="text-xs font-bold">${r.nameAm}</span>
+            <span class="font-arabic text-base text-amber-300">${r.nameAr}</span>
+          </button>
+        `).join("");
+      } else if (type === "speed") {
+        title.textContent = "ፍጥነት ይምረጡ (0.5x – 3x)";
+        content.innerHTML = `<div class="grid grid-cols-4 gap-1.5">` + SPEED_OPTIONS.map(o => `
+          <button type="button" data-pop-speed="${o.value}" class="py-2 px-1 rounded-xl text-xs font-bold border transition ${Math.abs(state.speed - o.value) < 0.01 ? 'bg-amber-500 border-amber-400 text-stone-950' : 'bg-stone-900 border-stone-800 text-stone-200 hover:bg-stone-800'}">
+            ${o.label}
+          </button>
+        `).join("") + `</div>`;
+      } else if (type === "repeat") {
+        title.textContent = "ድግግሞሽ ይምረጡ (1–4 እና ∞)";
+        content.innerHTML = `<div class="grid grid-cols-5 gap-1.5">` + REPEAT_OPTIONS.map(o => `
+          <button type="button" data-pop-repeat="${o.value}" class="py-2.5 rounded-xl text-xs font-bold border transition ${state.repeat === o.value ? 'bg-emerald-600 border-emerald-400 text-white' : 'bg-stone-900 border-stone-800 text-stone-200 hover:bg-stone-800'}">
+            ${o.label}
+          </button>
+        `).join("") + `</div>`;
+      } else if (type === "jump") {
+        const surahMeta = SURAHS.find(s => s.n === state.currentSurah);
+        const maxAyah = surahMeta ? surahMeta.ayahs : (state.currentAyahs.length || 286);
+        title.textContent = `ወደ አያ ቁጥር ሂድ (${surahMeta ? surahMeta.am : ""} • 1–${maxAyah})`;
+        content.innerHTML = `
+          <div class="flex items-center gap-2">
+            <input id="ayahJumpInput" type="number" min="1" max="${maxAyah}" placeholder="ቁጥር ያስገቡ (1–${maxAyah})..." class="flex-1 px-3 py-2 text-sm font-bold rounded-xl bg-stone-900 text-white border border-stone-700 focus:outline-none focus:border-emerald-500" />
+            <button id="ayahJumpBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
+              ሂድ
+            </button>
+          </div>
+        `;
+        setTimeout(() => {
+          const inp = document.getElementById("ayahJumpInput");
+          if (inp) inp.focus();
+        }, 60);
+      } else if (type === "offline") {
+        const surahMeta = SURAHS.find(s => s.n === state.currentSurah);
+        const recObj = RECITERS.find(r => r.id === state.reciter) || RECITERS[0];
+        title.textContent = "ያለ ኢንተርኔት (ኦፍላይን) ማዘጋጃ";
+        content.innerHTML = `
+          <div class="space-y-2.5">
+            <div class="p-2.5 rounded-xl bg-stone-900 border border-stone-800 text-[11px] text-stone-300 flex items-center justify-between">
+              <span>ኦፍላይን የተቀመጡ ሱራዎች (ጽሑፍ)</span>
+              <span class="font-bold text-emerald-400">${offlineSurahSet.size} / 111</span>
+            </div>
+            <button id="dlCurrentSurahOfflineBtn" type="button" class="w-full py-2.5 px-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition text-left flex items-center justify-between">
+              <span>የ${surahMeta.am} ጽሑፍና ድምፅ አውርድ (${recObj.shortAm})</span>
+              <span>⬇</span>
+            </button>
+            <button id="dlAllTextOfflineBtn" type="button" class="w-full py-2.5 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold transition text-left flex items-center justify-between">
+              <span>ሁሉንም 111 ሱራዎች ጽሑፍና ትርጉም አውርድ</span>
+              <span>⬇</span>
+            </button>
+            <button id="saveAppHtmlBtn" type="button" class="w-full py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 text-xs font-bold transition text-left flex items-center justify-between">
+              <span>ራሱን አፑን ወደ ስልክ አውርድ (.html)</span>
+              <span>📱</span>
+            </button>
+            <div id="offlineDlProgressBox" class="hidden space-y-1 pt-1">
+              <div class="flex justify-between text-[11px] text-sky-300 font-semibold">
+                <span id="offlineDlLabel">በማውረድ ላይ...</span>
+                <span id="offlineDlCount">0%</span>
+              </div>
+              <div class="w-full h-2 bg-stone-800 rounded-full overflow-hidden">
+                <div id="offlineDlBar" class="h-full bg-sky-500 w-0 transition-all"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      pop.classList.remove("hidden");
+      backdrop.classList.remove("hidden");
+    }
+
+    function closePopover() {
+      state.activePopover = null;
+      document.getElementById("bottomPopover").classList.add("hidden");
+      document.getElementById("popoverBackdrop").classList.add("hidden");
+    }
+
+    function buildMushafDOM() {
+      const container = document.getElementById("mushafFlowContainer");
+      const html = state.currentAyahs.map(a => {
+        const num = a.numberInSurah;
+        const isLearned = !!state.memorized[`${state.currentSurah}:${num}`];
+        const wordsHtml = a.words.map((w, idx) =>
+          `<span class="word-token" data-ayah="${num}" data-word="${idx + 1}" data-audio="${w.audioUrl}">${w.text}</span>`
+        ).join(" ");
+        return `<span id="ayah-span-${num}" data-ayah="${num}" class="ayah-span ${isLearned ? 'is-learned' : ''}">${wordsHtml}<span class="ayah-badge" data-action="play-ayah" data-ayah="${num}">${num}</span></span> `;
+      }).join("");
+      container.innerHTML = html;
+      syncHighlights();
+    }
+
+    function syncHighlights() {
+      const startSel = state.rangeStart !== null && state.rangeEnd !== null ? Math.min(state.rangeStart, state.rangeEnd) : null;
+      const endSel = state.rangeStart !== null && state.rangeEnd !== null ? Math.max(state.rangeStart, state.rangeEnd) : null;
+
+      document.querySelectorAll("#mushafFlowContainer .ayah-span.is-playing").forEach(el => el.classList.remove("is-playing"));
+      document.querySelectorAll("#mushafFlowContainer .word-token.is-word-playing").forEach(el => el.classList.remove("is-word-playing"));
+
+      if (state.playingAyah !== null && state.playMode !== "word") {
+        const activeSpan = document.getElementById(`ayah-span-${state.playingAyah}`);
+        if (activeSpan) activeSpan.classList.add("is-playing");
+      }
+      if (state.playingWord) {
+        const wordEl = document.querySelector(`.word-token[data-ayah="${state.playingWord.ayah}"][data-word="${state.playingWord.wordIdx}"]`);
+        if (wordEl) wordEl.classList.add("is-word-playing");
+      }
+
+      document.querySelectorAll("#mushafFlowContainer .ayah-span").forEach(span => {
+        const n = Number(span.dataset.ayah);
+        const sel = startSel !== null && n >= startSel && n <= endSel;
+        span.classList.toggle("is-selected", sel);
+        span.classList.toggle("is-learned", !!state.memorized[`${state.currentSurah}:${n}`]);
+        span.classList.toggle("is-bookmarked", state.bookmarkedAyah === n);
+      });
+
+      updateRangeBar();
+      updateLiveTranslation();
+    }
+
+    function updateRangeBar() {
+      const bar = document.getElementById("rangeActionBar");
+      const hint = document.getElementById("rangeHintBanner");
+      hint.classList.toggle("hidden", state.mode !== "drag");
+
+      if (state.rangeStart !== null && state.rangeEnd !== null) {
+        const start = Math.min(state.rangeStart, state.rangeEnd);
+        const end = Math.max(state.rangeStart, state.rangeEnd);
+        document.getElementById("rangeSummaryText").textContent =
+          start === end ? `አያ ${start} ተመርጧል` : `ከአያ ${start} እስከ አያ ${end} (${end - start + 1} አያ)`;
+        bar.classList.remove("hidden");
+      } else {
+        bar.classList.add("hidden");
+      }
+    }
+
+    function updateLiveTranslation() {
+      const card = document.getElementById("liveTranslationCard");
+      const targetAyah = state.playingAyah !== null ? state.playingAyah : state.lastViewedAyah;
+      if (!state.showTranslation || targetAyah === null) {
+        card.classList.add("hidden");
+        return;
+      }
+      const ayahObj = state.currentAyahs.find(a => a.numberInSurah === targetAyah);
+      if (!ayahObj || !ayahObj.translation) {
+        card.classList.add("hidden");
+        return;
+      }
+      document.getElementById("liveTransHeader").textContent = `አያ ${ayahObj.numberInSurah} — የአማርኛ ትርጉም`;
+      document.getElementById("liveTransBody").textContent = ayahObj.translation;
+      card.classList.remove("hidden");
+    }
+
+    function updateBottomBar() {
+      const reciterObj = RECITERS.find(r => r.id === state.reciter) || RECITERS[0];
+      const surahObj = SURAHS.find(s => s.n === state.currentSurah);
+      const speedText = state.speed === 1 ? "1x" : `${state.speed}x`;
+      const repeatText = state.repeat === "inf" ? "∞" : `${state.repeat}x`;
+
+      document.getElementById("qariBtnLabel").textContent = reciterObj.shortAm;
+      document.getElementById("speedBtnLabel").textContent = `${speedText} ፍጥነት`;
+      document.getElementById("repeatBtnLabel").textContent = `${repeatText} ድግግሞሽ`;
+      document.getElementById("modeBtnLabel").textContent = state.mode === "word" ? "ቃል በቃል" : (state.mode === "tap" ? "አያ በአያ" : "ክልል ምረጥ");
+      document.getElementById("playerMetaMini").textContent = `${reciterObj.shortAm} • ${speedText} • ${repeatText}`;
+
+      const repInfo = state.repeat === "inf" ? `${state.currentIteration}/∞` : `${state.currentIteration}/${state.repeat}`;
+      const titleEl = document.getElementById("playerTitle");
+      if (state.playMode === "word" && state.playingWord && surahObj) {
+        titleEl.textContent = `${surahObj.am} (አያ ${state.playingWord.ayah}) — ${state.playingWord.text} (${repInfo})`;
+      } else if (state.playingAyah !== null && surahObj) {
+        titleEl.textContent = `${surahObj.am} — አያ ${state.playingAyah} (${repInfo})`;
+      } else {
+        titleEl.textContent = "ማንኛውንም ቃል ወይም አያ ይንኩ";
+      }
+
+      document.getElementById("playBtnLabel").textContent = state.isPlaying ? "አቁም" : "አስቀራ";
+      const icon = document.getElementById("playPauseIcon");
+      icon.setAttribute("data-lucide", state.isPlaying ? "pause" : "play");
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 5. AUDIO PLAYBACK (Smooth Preloading + Robust Word Audio Fallback)
+    // =========================================================================
+    function stopSegmentWatcher() {
+      stopRangeStreamWatcher();
+      if (segmentRafId !== null) {
+        cancelAnimationFrame(segmentRafId);
+        segmentRafId = null;
+      }
+      segmentEndSec = null;
+      segmentAudio.pause();
+    }
+
+    function startSegmentWatcher() {
+      if (segmentRafId !== null) cancelAnimationFrame(segmentRafId);
+      const tick = () => {
+        if (!state.isPlaying || segmentEndSec === null) return;
+        if (segmentAudio.currentTime >= segmentEndSec) {
+          segmentAudio.pause();
+          segmentRafId = null;
+          if (state.repeat === "inf" || state.currentIteration < state.repeat) {
+            state.currentIteration += 1;
+            playWordAudio(state.playingWord.ayah, state.playingWord.wordIdx, state.playingWord.text, state.playingWord.audioUrl);
+          } else {
+            clearPlaybackHighlights();
+          }
+          return;
+        }
+        segmentRafId = requestAnimationFrame(tick);
+      };
+      segmentRafId = requestAnimationFrame(tick);
+    }
+
+    function playWordAudio(ayahNum, wordIdx, wordText, wordAudioUrl) {
+      audio.pause();
+      stopSegmentWatcher();
+
+      state.playMode = "word";
+      state.playingAyah = ayahNum;
+      state.lastViewedAyah = ayahNum;
+      state.bookmarkedAyah = null;
+      state.playingWord = { ayah: ayahNum, wordIdx, text: wordText, audioUrl: wordAudioUrl };
+      state.isPlaying = true;
+      state.usedFallbackForCurrent = false;
+
+      state.lastPosition = { surah: state.currentSurah, ayah: ayahNum };
+      saveProgress();
+      updateProgressBadges();
+      syncHighlights();
+      updateBottomBar();
+
+      // 1. Primary: Clean, standalone dictionary-style word pronunciation (no melodic stretching!)
+      const wbwUrl = getWordAudioUrl(state.currentSurah, ayahNum, wordIdx);
+      audio.src = wbwUrl;
+      audio.playbackRate = state.speed;
+      audio.preservesPitch = true;
+
+      audio.play().catch(err => {
+        if (err && err.name === "AbortError") return;
+        // 2. Silent fallback to segment timing only if WBW clip is missing/404
+        playWordSegmentFallback(ayahNum, wordIdx);
+      });
+    }
+
+    async function playWordSegmentFallback(ayahNum, wordIdx) {
+      const rec = RECITERS.find(r => r.id === state.reciter) || RECITERS[1];
+      const segKey = `${state.currentSurah}_${rec.qdcId || 7}`;
+      let segData = segmentsCache[segKey];
+      if (!segData) segData = await fetchQdcSegments(state.currentSurah, state.reciter);
+      const vTiming = segData && segData.verses && segData.verses[ayahNum];
+      const wordSeg = vTiming && vTiming.segs && vTiming.segs[wordIdx];
+
+      if (segData && segData.audioUrl && wordSeg && wordSeg[1] > wordSeg[0]) {
+        const startSec = Math.max(0, (wordSeg[0] - 25) / 1000);
+        segmentEndSec = (wordSeg[1] + 35) / 1000;
+        if (segmentAudio.src !== segData.audioUrl) segmentAudio.src = segData.audioUrl;
+        segmentAudio.currentTime = startSec;
+        segmentAudio.playbackRate = state.speed;
+        segmentAudio.preservesPitch = true;
+        segmentAudio.play().then(() => startSegmentWatcher()).catch(() => {
+          state.isPlaying = false;
+          updateBottomBar();
+          showToast("የቃሉን ድምፅ ማጫወት አልተቻለም።");
+        });
+      } else {
+        state.isPlaying = false;
+        updateBottomBar();
+        showToast("የቃሉን ድምፅ ማጫወት አልተቻለም።");
+      }
+    }
+
+    function clearTransitionTimers() {
+      if (transitionTimer !== null) {
+        clearTimeout(transitionTimer);
+        transitionTimer = null;
+      }
+      if (fadeRafId !== null) {
+        cancelAnimationFrame(fadeRafId);
+        fadeRafId = null;
+      }
+      audio.volume = 1;
+      segmentAudio.volume = 1;
+    }
+
+    function smoothTransitionToAyah(nextAyahNum, delayMs = 180) {
+      clearTransitionTimers();
+      transitionTimer = setTimeout(() => {
+        transitionTimer = null;
+        if (state.isPlaying) {
+          playAyahNumber(nextAyahNum);
+        }
+      }, delayMs);
+    }
+
+    let playRequestToken = 0;
+    async function playAyahNumber(ayahNum) {
+      clearTransitionTimers();
+      stopSegmentWatcher();
+      const ayahObj = state.currentAyahs.find(a => a.numberInSurah === ayahNum);
+      if (!ayahObj) return;
+
+      const myToken = ++playRequestToken;
+      state.playingAyah = ayahNum;
+      state.lastViewedAyah = ayahNum;
+      state.bookmarkedAyah = null;
+      state.playingWord = null;
+      state.isPlaying = true;
+      state.usedFallbackForCurrent = false;
+
+      state.lastPosition = { surah: state.currentSurah, ayah: ayahNum };
+      saveProgress();
+      updateProgressBadges();
+      syncHighlights();
+      updateBottomBar();
+
+      const span = document.getElementById(`ayah-span-${ayahNum}`);
+      if (span) span.scrollIntoView({ behavior: "smooth", block: "center" });
+
+      // Pre-buffer next 3 ayahs into RAM immediately
+      for (let offset = 1; offset <= 3; offset++) {
+        const nxt = state.currentAyahs.find(a => a.numberInSurah === ayahNum + offset);
+        if (nxt) preloadUrl(nxt.audio);
+      }
+
+      // Buffer current ayah into RAM Blob first so playback has ZERO stutter!
+      const cachedBlobUrl = await fetchAudioBlobUrl(ayahObj.audio);
+      if (myToken !== playRequestToken || !state.isPlaying) return;
+
+      audio.src = cachedBlobUrl || ayahObj.audio;
+      audio.playbackRate = state.speed;
+      audio.preservesPitch = true;
+      audio.volume = 1;
+
+      audio.play().catch(err => {
+        if (err && err.name === "AbortError") return;
+        if (!state.usedFallbackForCurrent) {
+          state.usedFallbackForCurrent = true;
+          audio.src = getFallbackAudioUrl(state.currentSurah, ayahNum, state.reciter);
+          audio.playbackRate = state.speed;
+          audio.play().catch(() => {
+            state.isPlaying = false;
+            updateBottomBar();
+          });
+        }
+      });
+    }
+
+    function startSingleAyah(ayahNum) {
+      state.playMode = "single";
+      state.currentIteration = 1;
+      playAyahNumber(ayahNum);
+    }
+
+    let rangeStreamRafId = null;
+    function stopRangeStreamWatcher() {
+      if (rangeStreamRafId !== null) {
+        cancelAnimationFrame(rangeStreamRafId);
+        rangeStreamRafId = null;
+      }
+    }
+
+    async function startRangePlayback() {
+      if (state.rangeStart === null || state.rangeEnd === null) return;
+      const start = Math.min(state.rangeStart, state.rangeEnd);
+      const end = Math.max(state.rangeStart, state.rangeEnd);
+      state.playMode = "range";
+      state.currentIteration = 1;
+
+      // Try continuous unbroken Surah stream for the selected Qari (zero cuts between ayahs!)
+      const rec = RECITERS.find(r => r.id === state.reciter) || RECITERS[0];
+      const segKey = `${state.currentSurah}_${rec.qdcId}`;
+      let segData = segmentsCache[segKey];
+      if (!segData) {
+        segData = await fetchQdcSegments(state.currentSurah, state.reciter);
+      }
+
+      if (segData && segData.qdcId === rec.qdcId && segData.audioUrl && segData.verses[start] && segData.verses[end]) {
+        playContinuousRangeStream(segData, start, end);
+      } else {
+        playAyahNumber(start);
+      }
+    }
+
+    function playContinuousRangeStream(segData, startAyah, endAyah) {
+      clearTransitionTimers();
+      stopSegmentWatcher();
+      stopRangeStreamWatcher();
+      audio.pause();
+
+      const startSec = segData.verses[startAyah].fromMs / 1000;
+      const endSec = segData.verses[endAyah].toMs / 1000;
+
+      state.isPlaying = true;
+      state.playingAyah = startAyah;
+      state.lastViewedAyah = startAyah;
+      state.playingWord = null;
+      state.lastPosition = { surah: state.currentSurah, ayah: startAyah };
+      saveProgress();
+      updateProgressBadges();
+      syncHighlights();
+      updateBottomBar();
+
+      if (segmentAudio.src !== segData.audioUrl) {
+        segmentAudio.src = segData.audioUrl;
+      }
+      segmentAudio.volume = 1;
+      segmentAudio.currentTime = startSec;
+      segmentAudio.playbackRate = state.speed;
+      segmentAudio.preservesPitch = true;
+
+      const beginPlay = () => {
+        if (!state.isPlaying || state.playMode !== "range") return;
+        segmentAudio.play().then(() => {
+        const tick = () => {
+          if (!state.isPlaying || state.playMode !== "range") return;
+          const nowMs = segmentAudio.currentTime * 1000;
+          const totalDur = Math.max(0.1, endSec - startSec);
+          document.getElementById("audioProgressFill").style.width = `${Math.min(100, Math.max(0, ((segmentAudio.currentTime - startSec) / totalDur) * 100))}%`;
+
+          // Find current ayah & word inside unbroken stream
+          let curAyah = state.playingAyah;
+          for (let a = startAyah; a <= endAyah; a++) {
+            const vt = segData.verses[a];
+            if (vt && nowMs >= vt.fromMs && nowMs <= vt.toMs) {
+              curAyah = a;
+              break;
+            }
+          }
+          if (curAyah !== state.playingAyah) {
+            state.playingAyah = curAyah;
+            state.lastViewedAyah = curAyah;
+            state.playingWord = null;
+            state.lastPosition = { surah: state.currentSurah, ayah: curAyah };
+            saveProgress();
+            updateProgressBadges();
+            syncHighlights();
+            updateBottomBar();
+            const span = document.getElementById(`ayah-span-${curAyah}`);
+            if (span) span.scrollIntoView({ behavior: "smooth", block: "center" });
+          }
+
+          // Word-follow highlight inside unbroken stream
+          const curVt = segData.verses[curAyah];
+          if (curVt && curVt.segs) {
+            for (const [wIdxStr, bounds] of Object.entries(curVt.segs)) {
+              if (nowMs >= bounds[0] && nowMs <= bounds[1]) {
+                const wIdx = Number(wIdxStr);
+                if (!state.playingWord || state.playingWord.ayah !== curAyah || state.playingWord.wordIdx !== wIdx) {
+                  state.playingWord = { ayah: curAyah, wordIdx: wIdx, text: "" };
+                  document.querySelectorAll("#mushafFlowContainer .word-token.is-word-playing").forEach(el => el.classList.remove("is-word-playing"));
+                  const wordEl = document.querySelector(`.word-token[data-ayah="${curAyah}"][data-word="${wIdx}"]`);
+                  if (wordEl) wordEl.classList.add("is-word-playing");
+                }
+                break;
+              }
+            }
+          }
+
+          if (segmentAudio.currentTime >= endSec) {
+            segmentAudio.pause();
+            stopRangeStreamWatcher();
+            if (state.repeat === "inf" || state.currentIteration < state.repeat) {
+              state.currentIteration += 1;
+              playContinuousRangeStream(segData, startAyah, endAyah);
+            } else {
+              clearPlaybackHighlights(true);
+              showToast("የተመረጡት አያዎች ድግግሞሽ ተጠናቋል።");
+            }
+            return;
+          }
+          rangeStreamRafId = requestAnimationFrame(tick);
+        };
+        rangeStreamRafId = requestAnimationFrame(tick);
+        }).catch(() => {
+          playAyahNumber(startAyah);
+        });
+      };
+
+      if (segmentAudio.readyState >= 3) {
+        beginPlay();
+      } else {
+        segmentAudio.addEventListener("canplay", beginPlay, { once: true });
+      }
+    }
+
+    function updateWordFollowHighlight() {
+      if (!state.isPlaying || state.playMode === "word" || state.playingAyah === null) return;
+      if (!audio.duration || !isFinite(audio.duration)) return;
+
+      const ayahNum = state.playingAyah;
+      const ayahObj = state.currentAyahs.find(a => a.numberInSurah === ayahNum);
+      if (!ayahObj || !ayahObj.words || ayahObj.words.length === 0) return;
+
+      const currentMs = audio.currentTime * 1000;
+      let matchedWordIdx = null;
+
+      // 1. Check QDC segment timings if available for this Qari
+      const rec = RECITERS.find(r => r.id === state.reciter) || RECITERS[1];
+      const segData = segmentsCache[`${state.currentSurah}_${rec.qdcId || 7}`];
+      const vTiming = segData && segData.verses && segData.verses[ayahNum];
+      if (vTiming && vTiming.segs && Object.keys(vTiming.segs).length > 0 && vTiming.toMs > vTiming.fromMs) {
+        const segDur = vTiming.toMs - vTiming.fromMs;
+        const scale = (audio.duration * 1000) / segDur;
+        const mappedChapterMs = vTiming.fromMs + (currentMs / (scale || 1));
+        for (const [wIdxStr, bounds] of Object.entries(vTiming.segs)) {
+          if (mappedChapterMs >= bounds[0] && mappedChapterMs <= bounds[1]) {
+            matchedWordIdx = Number(wIdxStr);
+            break;
+          }
+        }
+      }
+
+      // 2. Smooth proportional fallback if segments not loaded yet
+      if (matchedWordIdx === null) {
+        const ratio = Math.min(0.999, Math.max(0, audio.currentTime / audio.duration));
+        matchedWordIdx = Math.floor(ratio * ayahObj.words.length) + 1;
+      }
+
+      if (!state.playingWord || state.playingWord.ayah !== ayahNum || state.playingWord.wordIdx !== matchedWordIdx) {
+        state.playingWord = { ayah: ayahNum, wordIdx: matchedWordIdx, text: "" };
+        document.querySelectorAll("#mushafFlowContainer .word-token.is-word-playing").forEach(el => el.classList.remove("is-word-playing"));
+        const wordEl = document.querySelector(`.word-token[data-ayah="${ayahNum}"][data-word="${matchedWordIdx}"]`);
+        if (wordEl) wordEl.classList.add("is-word-playing");
+      }
+    }
+
+    audio.addEventListener("timeupdate", () => {
+      if (audio.duration && isFinite(audio.duration)) {
+        document.getElementById("audioProgressFill").style.width = `${Math.min(100, (audio.currentTime / audio.duration) * 100)}%`;
+        updateWordFollowHighlight();
+
+      }
+    });
+
+    audio.addEventListener("error", () => {
+      if (state.playMode !== "word" && state.playingAyah !== null && !state.usedFallbackForCurrent) {
+        state.usedFallbackForCurrent = true;
+        audio.src = getFallbackAudioUrl(state.currentSurah, state.playingAyah, state.reciter);
+        audio.playbackRate = state.speed;
+        audio.play().catch(() => {});
+      }
+    });
+
+    function clearPlaybackHighlights(clearRange = false) {
+      state.isPlaying = false;
+      state.playingAyah = null;
+      state.lastViewedAyah = scrollToAyah || null;
+      state.playingWord = null;
+      if (clearRange) {
+        state.rangeStart = null;
+        state.rangeEnd = null;
+      }
+      document.getElementById("audioProgressFill").style.width = "0%";
+      syncHighlights();
+      updateBottomBar();
+    }
+
+    audio.addEventListener("ended", () => {
+      if (!state.isPlaying) return;
+      if (state.playMode === "word" && state.playingWord) {
+        if (state.repeat === "inf" || state.currentIteration < state.repeat) {
+          state.currentIteration += 1;
+          playWordAudio(state.playingWord.ayah, state.playingWord.wordIdx, state.playingWord.text, state.playingWord.audioUrl);
+        } else {
+          clearPlaybackHighlights();
+        }
+      } else if (state.playMode === "single" && state.playingAyah !== null) {
+        if (state.repeat === "inf" || state.currentIteration < state.repeat) {
+          state.currentIteration += 1;
+          smoothTransitionToAyah(state.playingAyah, 240);
+        } else {
+          clearPlaybackHighlights();
+        }
+      } else if (state.playMode === "range" && state.rangeStart !== null && state.rangeEnd !== null) {
+        const start = Math.min(state.rangeStart, state.rangeEnd);
+        const end = Math.max(state.rangeStart, state.rangeEnd);
+        if (state.playingAyah < end) {
+          smoothTransitionToAyah(state.playingAyah + 1, 260);
+        } else if (state.repeat === "inf" || state.currentIteration < state.repeat) {
+          state.currentIteration += 1;
+          smoothTransitionToAyah(start, 350);
+        } else {
+          clearPlaybackHighlights(true);
+          showToast("የተመረጡት አያዎች ድግግሞሽ ተጠናቋል።");
+        }
+      }
+    });
+
+    // =========================================================================
+    // 6. SURAH LOADING
+    // =========================================================================
+    async function loadSurah(surahNum, scrollToAyah = null) {
+      if (surahNum < 2 || surahNum > 112) return;
+      clearTransitionTimers();
+      audio.pause();
+      stopSegmentWatcher();
+      state.isPlaying = false;
+      state.playingAyah = null;
+      state.playingWord = null;
+      state.currentSurah = surahNum;
+      state.rangeStart = null;
+      state.rangeEnd = null;
+      state.tapRangeFirst = null;
+
+      const surahMeta = SURAHS.find(s => s.n === surahNum);
+      document.getElementById("surahNumberBadge").textContent = `${surahNum}.`;
+      document.getElementById("currentSurahTitle").textContent = surahMeta.am;
+
+      state.bookmarkedAyah = scrollToAyah || null;
+      document.getElementById("mushafBannerArabic").textContent = `سُورَةُ ${surahMeta.ar}`;
+      document.getElementById("bismillahBanner").classList.toggle("hidden", surahNum === 9);
+
+      document.getElementById("prevSurahBtn").disabled = surahNum <= 2;
+      document.getElementById("nextSurahBtn").disabled = surahNum >= 112;
+
+      renderSurahLists(document.getElementById("surahSearchDesktop").value || document.getElementById("surahSearchMobile").value || "");
+      updateProgressBadges();
+      updateRangeBar();
+      updateLiveTranslation();
+      updateBottomBar();
+
+      document.getElementById("ayahLoadingState").classList.remove("hidden");
+      document.getElementById("ayahErrorState").classList.add("hidden");
+      document.getElementById("mushafFlowContainer").innerHTML = "";
+
+      try {
+        state.currentAyahs = await fetchSurahData(surahNum, state.reciter);
+        document.getElementById("ayahLoadingState").classList.add("hidden");
+        buildMushafDOM();
+        // Pre-buffer first 3 ayahs in RAM immediately so first tap has zero stutter!
+        for (let i = 0; i < Math.min(3, state.currentAyahs.length); i++) {
+          preloadUrl(state.currentAyahs[i].audio);
+        }
+        if (scrollToAyah) {
+          jumpToAyahInCurrentSurah(scrollToAyah);
+        }
+      } catch (err) {
+        document.getElementById("ayahLoadingState").classList.add("hidden");
+        document.getElementById("ayahErrorState").classList.remove("hidden");
+        document.getElementById("ayahErrorDetail").textContent = err.message || "";
+      }
+    }
+
+    // =========================================================================
+    // 7. EVENT LISTENERS
+    // =========================================================================
+    function bindEvents() {
+      const drawer = document.getElementById("surahDrawerMobile");
+      const backdrop = document.getElementById("surahDrawerBackdrop");
+      const openDrawer = () => { drawer.classList.remove("-translate-x-full"); backdrop.classList.remove("hidden"); };
+      const closeDrawer = () => { drawer.classList.add("-translate-x-full"); backdrop.classList.add("hidden"); };
+
+      document.getElementById("openSurahDrawerBtn").addEventListener("click", openDrawer);
+      document.getElementById("headerSurahPickerBtn").addEventListener("click", () => {
+        if (window.innerWidth < 1024) openDrawer();
+      });
+      document.getElementById("closeSurahDrawerBtn").addEventListener("click", closeDrawer);
+      backdrop.addEventListener("click", closeDrawer);
+
+      document.getElementById("surahSearchDesktop").addEventListener("input", e => renderSurahLists(e.target.value));
+      document.getElementById("surahSearchMobile").addEventListener("input", e => renderSurahLists(e.target.value));
+
+      const handleSurahClick = e => {
+        const btn = e.target.closest(".surah-item-btn");
+        if (!btn) return;
+        closeDrawer();
+        loadSurah(Number(btn.dataset.surah));
+      };
+      document.getElementById("surahListDesktop").addEventListener("click", handleSurahClick);
+      document.getElementById("surahListMobile").addEventListener("click", handleSurahClick);
+
+      document.getElementById("prevSurahBtn").addEventListener("click", () => loadSurah(state.currentSurah - 1));
+      document.getElementById("nextSurahBtn").addEventListener("click", () => loadSurah(state.currentSurah + 1));
+      document.getElementById("retryLoadBtn").addEventListener("click", () => loadSurah(state.currentSurah));
+      window.jumpToAyahInCurrentSurah = function(ayahNum) {
+        const maxAyah = state.currentAyahs.length || 286;
+        const target = Math.max(1, Math.min(maxAyah, Number(ayahNum) || 1));
+        state.bookmarkedAyah = target;
+        state.lastViewedAyah = target;
+        syncHighlights();
+        setTimeout(() => {
+          const el = document.getElementById(`ayah-span-${target}`);
+          if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+        }, 60);
+      };
+
+      document.getElementById("resumeBtn").addEventListener("click", () => {
+        if (!state.lastPosition) return;
+        if (state.lastPosition.surah === state.currentSurah && state.currentAyahs.length > 0) {
+          jumpToAyahInCurrentSurah(state.lastPosition.ayah);
+        } else {
+          loadSurah(state.lastPosition.surah, state.lastPosition.ayah);
+        }
+      });
+
+      document.getElementById("openJumpPopoverBtn").addEventListener("click", () => {
+        state.activePopover === "jump" ? closePopover() : openPopover("jump");
+      });
+      document.getElementById("popoverContent").addEventListener("keydown", e => {
+        if (e.target && e.target.id === "ayahJumpInput" && e.key === "Enter") {
+          const val = Number(e.target.value);
+          if (val >= 1) {
+            closePopover();
+            jumpToAyahInCurrentSurah(val);
+          }
+        }
+      });
+
+      document.getElementById("toggleTranslationBtn").addEventListener("click", () => {
+        state.showTranslation = !state.showTranslation;
+        saveProgress();
+        updateLiveTranslation();
+        showToast(state.showTranslation ? "የአማርኛ ትርጉም በርቷል" : "የአማርኛ ትርጉም ጠፍቷል");
+      });
+
+      document.getElementById("toggleThemeBtn").addEventListener("click", () => {
+        state.theme = state.theme === "dark" ? "light" : "dark";
+        saveProgress();
+        applyTheme();
+      });
+
+      document.getElementById("toggleFullscreenBtn").addEventListener("click", () => {
+        try {
+          if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen().catch(() => {});
+          } else {
+            document.exitFullscreen().catch(() => {});
+          }
+        } catch (e) {}
+      });
+
+      // Popover triggers
+      document.getElementById("openOfflineBtn").addEventListener("click", () => state.activePopover === "offline" ? closePopover() : openPopover("offline"));
+      document.getElementById("openModePopoverBtn").addEventListener("click", () => state.activePopover === "mode" ? closePopover() : openPopover("mode"));
+      document.getElementById("openQariPopoverBtn").addEventListener("click", () => state.activePopover === "qari" ? closePopover() : openPopover("qari"));
+      document.getElementById("openSpeedPopoverBtn").addEventListener("click", () => state.activePopover === "speed" ? closePopover() : openPopover("speed"));
+      document.getElementById("openRepeatPopoverBtn").addEventListener("click", () => state.activePopover === "repeat" ? closePopover() : openPopover("repeat"));
+      document.getElementById("closePopoverBtn").addEventListener("click", closePopover);
+      document.getElementById("popoverBackdrop").addEventListener("click", closePopover);
+
+      document.getElementById("popoverContent").addEventListener("click", async e => {
+        if (e.target.closest("#saveAppHtmlBtn")) {
+          try {
+            const clone = document.documentElement.cloneNode(true);
+            const flowC = clone.querySelector("#mushafFlowContainer");
+            if (flowC) flowC.innerHTML = "";
+            const dList = clone.querySelector("#surahListDesktop");
+            if (dList) dList.innerHTML = "";
+            const mList = clone.querySelector("#surahListMobile");
+            if (mList) mList.innerHTML = "";
+            const htmlContent = "<!DOCTYPE html>\n" + clone.outerHTML;
+            const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = "quran_memorizer.html";
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            showToast("quran_memorizer.html ወደ Downloads ወርዷል!");
+          } catch (err) {
+            showToast("ፋይሉን ማውረድ አልተቻለም።");
+          }
+          return;
+        }
+        if (e.target.closest("#dlCurrentSurahOfflineBtn")) {
+          const btn = e.target.closest("#dlCurrentSurahOfflineBtn");
+          btn.disabled = true;
+          const box = document.getElementById("offlineDlProgressBox");
+          const lbl = document.getElementById("offlineDlLabel");
+          const cnt = document.getElementById("offlineDlCount");
+          const bar = document.getElementById("offlineDlBar");
+          box.classList.remove("hidden");
+          const list = state.currentAyahs || [];
+          let done = 0;
+          for (const a of list) {
+            await fetchAudioBlobUrl(a.audio);
+            done++;
+            const pct = Math.round((done / Math.max(1, list.length)) * 100);
+            lbl.textContent = `አያ ${done} / ${list.length}`;
+            cnt.textContent = `${pct}%`;
+            bar.style.width = `${pct}%`;
+          }
+          btn.disabled = false;
+          refreshOfflineSurahIndex();
+          showToast("ሱራው ሙሉ በሙሉ ለኦፍላይን ተቀምጧል!");
+          return;
+        }
+        if (e.target.closest("#dlAllTextOfflineBtn")) {
+          const btn = e.target.closest("#dlAllTextOfflineBtn");
+          btn.disabled = true;
+          const box = document.getElementById("offlineDlProgressBox");
+          const lbl = document.getElementById("offlineDlLabel");
+          const cnt = document.getElementById("offlineDlCount");
+          const bar = document.getElementById("offlineDlBar");
+          box.classList.remove("hidden");
+          let done = 0;
+          for (const sMeta of SURAHS) {
+            if (!offlineSurahSet.has(sMeta.n)) {
+              try { await fetchSurahData(sMeta.n, state.reciter); } catch (err) {}
+            }
+            done++;
+            const pct = Math.round((done / SURAHS.length) * 100);
+            lbl.textContent = `${sMeta.am} (${done}/${SURAHS.length})`;
+            cnt.textContent = `${pct}%`;
+            bar.style.width = `${pct}%`;
+          }
+          btn.disabled = false;
+          refreshOfflineSurahIndex();
+          showToast("ሁሉም 111 ሱራዎች ጽሑፍ ለኦፍላይን ተቀምጠዋል!");
+          return;
+        }
+        if (e.target.closest("#ayahJumpBtn")) {
+          const inp = document.getElementById("ayahJumpInput");
+          const val = inp ? Number(inp.value) : 0;
+          if (val >= 1) {
+            closePopover();
+            jumpToAyahInCurrentSurah(val);
+          }
+          return;
+        }
+        if (e.target.closest("#applyRangePickerBtn")) {
+          const maxAyah = state.currentAyahs.length || 286;
+          let sVal = Math.max(1, Math.min(maxAyah, Number(document.getElementById("rangeInputStart").value) || 1));
+          let eVal = Math.max(1, Math.min(maxAyah, Number(document.getElementById("rangeInputEnd").value) || sVal));
+          state.rangeStart = Math.min(sVal, eVal);
+          state.rangeEnd = Math.max(sVal, eVal);
+          closePopover();
+          syncHighlights();
+          startRangePlayback();
+          return;
+        }
+        const modeBtn = e.target.closest("[data-pop-mode]");
+        if (modeBtn) {
+          state.mode = modeBtn.dataset.popMode;
+          state.tapRangeFirst = null;
+          closePopover();
+          updateRangeBar();
+          updateBottomBar();
+          return;
+        }
+        const qariBtn = e.target.closest("[data-pop-qari]");
+        if (qariBtn) {
+          const newReciter = qariBtn.dataset.popQari;
+          closePopover();
+          if (newReciter === state.reciter) return;
+          const wasPlaying = state.isPlaying && state.playMode !== "word";
+          const activeAyah = state.playingAyah;
+          state.reciter = newReciter;
+          saveProgress();
+          updateBottomBar();
+          try {
+            state.currentAyahs = await fetchSurahData(state.currentSurah, state.reciter);
+            if (wasPlaying && activeAyah !== null) playAyahNumber(activeAyah);
+          } catch (err) {
+            showToast("ቃሪውን መቀየር አልተቻለም።");
+          }
+          return;
+        }
+        const speedBtn = e.target.closest("[data-pop-speed]");
+        if (speedBtn) {
+          state.speed = Number(speedBtn.dataset.popSpeed);
+          audio.playbackRate = state.speed;
+          saveProgress();
+          closePopover();
+          updateBottomBar();
+          return;
+        }
+        const repeatBtn = e.target.closest("[data-pop-repeat]");
+        if (repeatBtn) {
+          state.repeat = repeatBtn.dataset.popRepeat === "inf" ? "inf" : Number(repeatBtn.dataset.popRepeat);
+          saveProgress();
+          closePopover();
+          updateBottomBar();
+        }
+      });
+
+      document.getElementById("exitRangeModeBtn").addEventListener("click", () => {
+        state.mode = "word";
+        state.tapRangeFirst = null;
+        updateRangeBar();
+        updateBottomBar();
+      });
+
+      document.getElementById("playRangeBtn").addEventListener("click", startRangePlayback);
+      document.getElementById("clearRangeBtn").addEventListener("click", () => {
+        state.rangeStart = null;
+        state.rangeEnd = null;
+        state.tapRangeFirst = null;
+        syncHighlights();
+      });
+
+      document.getElementById("markRangeLearnedBtn").addEventListener("click", () => {
+        if (state.rangeStart === null || state.rangeEnd === null) return;
+        const start = Math.min(state.rangeStart, state.rangeEnd);
+        const end = Math.max(state.rangeStart, state.rangeEnd);
+        for (let i = start; i <= end; i++) state.memorized[`${state.currentSurah}:${i}`] = true;
+        saveProgress();
+        updateProgressBadges();
+        renderSurahLists();
+        syncHighlights();
+        showToast(`ከአያ ${start} እስከ ${end} «ተምሬዋለሁ» ተመዝግቧል።`);
+      });
+
+      document.getElementById("markCurrentLearnedBtn").addEventListener("click", () => {
+        const targetAyah = state.playingAyah !== null ? state.playingAyah : state.lastViewedAyah;
+        if (targetAyah === null) return;
+        const key = `${state.currentSurah}:${targetAyah}`;
+        state.memorized[key] = !state.memorized[key];
+        saveProgress();
+        updateProgressBadges();
+        renderSurahLists();
+        syncHighlights();
+      });
+
+      // Mushaf Click Handling (Allows smooth finger scrolling at all times!)
+      document.getElementById("mushafFlowContainer").addEventListener("click", e => {
+        const badge = e.target.closest("[data-action='play-ayah']");
+        if (badge && state.mode !== "drag") {
+          startSingleAyah(Number(badge.dataset.ayah));
+          return;
+        }
+
+        const wordEl = e.target.closest(".word-token");
+        const ayahEl = e.target.closest("[data-ayah]");
+        if (!ayahEl) return;
+        const ayahNum = Number(ayahEl.dataset.ayah);
+
+        if (state.mode === "word" && wordEl) {
+          state.currentIteration = 1;
+          playWordAudio(ayahNum, Number(wordEl.dataset.word), wordEl.textContent.trim(), wordEl.dataset.audio);
+        } else if (state.mode === "tap") {
+          startSingleAyah(ayahNum);
+        } else if (state.mode === "drag") {
+          if (state.tapRangeFirst === null) {
+            state.tapRangeFirst = ayahNum;
+            state.rangeStart = ayahNum;
+            state.rangeEnd = ayahNum;
+            document.getElementById("rangeHintMsg").innerHTML = `<strong>መጀመሪያ: አያ ${ayahNum}</strong> — አሁን የመጨረሻውን አያ ይንኩ (ማሸራተት ይችላሉ)።`;
+            syncHighlights();
+          } else {
+            state.rangeStart = Math.min(state.tapRangeFirst, ayahNum);
+            state.rangeEnd = Math.max(state.tapRangeFirst, ayahNum);
+            state.tapRangeFirst = null;
+            document.getElementById("rangeHintMsg").innerHTML = `<strong>ክልል ተመርጧል!</strong> አዲስ ክልል ለመምረጥ ሌላ አያ ይንኩ።`;
+            syncHighlights();
+          }
+        }
+      });
+
+      document.getElementById("playerPlayPauseBtn").addEventListener("click", () => {
+        if (state.isPlaying) {
+          clearTransitionTimers();
+          audio.pause();
+          segmentAudio.pause();
+          stopRangeStreamWatcher();
+          state.isPlaying = false;
+          updateBottomBar();
+        } else if (state.playMode === "word" && state.playingWord) {
+          audio.playbackRate = state.speed;
+          audio.play().catch(() => {});
+          state.isPlaying = true;
+          updateBottomBar();
+        } else if (state.playingAyah !== null) {
+          audio.playbackRate = state.speed;
+          audio.play().catch(() => {});
+          state.isPlaying = true;
+          updateBottomBar();
+        } else if (state.rangeStart !== null && state.rangeEnd !== null) {
+          startRangePlayback();
+        } else if (state.currentAyahs.length > 0) {
+          startSingleAyah(1);
+        }
+      });
+
+      document.getElementById("audioProgressTrack").addEventListener("click", e => {
+        if (!audio.duration || !isFinite(audio.duration)) return;
+        const rect = e.currentTarget.getBoundingClientRect();
+        audio.currentTime = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)) * audio.duration;
+      });
+    }
+
+    // =========================================================================
+    // 8. INIT
+    // =========================================================================
+    loadProgress();
+    refreshOfflineSurahIndex();
+    applyTheme();
+    renderSurahLists();
+    updateProgressBadges();
+    updateBottomBar();
+    bindEvents();
+    if (window.lucide) lucide.createIcons();
+    loadSurah(state.lastPosition ? state.lastPosition.surah : 2, state.lastPosition ? state.lastPosition.ayah : null);
+  </script>
+</body>
+</html>
