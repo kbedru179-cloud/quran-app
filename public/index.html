@@ -222,9 +222,7 @@
         <button id="toggleThemeBtn" type="button" class="p-2 rounded-lg bg-stone-800/90 hover:bg-stone-700 text-amber-300 transition" title="ገጽታ ቀይር">
           <i id="themeIcon" data-lucide="sun" class="w-4 h-4"></i>
         </button>
-        <button id="toggleFullscreenBtn" type="button" class="p-2 rounded-lg bg-stone-800/90 hover:bg-stone-700 text-stone-200 transition" title="ሙሉ ስክሪን">
-          <i data-lucide="maximize" class="w-4 h-4"></i>
-        </button>
+
       </div>
     </div>
   </header>
@@ -692,6 +690,51 @@
           tx.onerror = () => resolve(false);
         } catch (e) { resolve(false); }
       });
+    }
+
+    let dlWakeLock = null;
+    async function acquireWakeLock() {
+      try {
+        if ("wakeLock" in navigator && !dlWakeLock) {
+          dlWakeLock = await navigator.wakeLock.request("screen");
+        }
+      } catch (e) {}
+    }
+    function releaseWakeLock() {
+      try {
+        if (dlWakeLock) { dlWakeLock.release(); dlWakeLock = null; }
+      } catch (e) {}
+    }
+    function setPendingBulkDownload(reciterId) {
+      try {
+        if (reciterId) localStorage.setItem("quran_pending_dl_v1", reciterId);
+        else localStorage.removeItem("quran_pending_dl_v1");
+      } catch (e) {}
+    }
+    function getPendingBulkDownload() {
+      try { return localStorage.getItem("quran_pending_dl_v1"); } catch (e) { return null; }
+    }
+
+    async function runFullQariBackgroundDownload(reciterId, onProgress) {
+      setPendingBulkDownload(reciterId);
+      await acquireWakeLock();
+      try {
+        await runConcurrentPool(SURAHS, 16, async (sMeta) => {
+          if (!offlineSurahSet.has(sMeta.n)) {
+            try { await fetchSurahData(sMeta.n, reciterId); } catch (err) {}
+          }
+        });
+        const allUrls = [];
+        for (const sMeta of SURAHS) {
+          for (let a = 1; a <= sMeta.ayahs; a++) {
+            allUrls.push(getFallbackAudioUrl(sMeta.n, a, reciterId));
+          }
+        }
+        await fastBulkDownloadUrls(allUrls, onProgress);
+        setPendingBulkDownload(null);
+      } finally {
+        releaseWakeLock();
+      }
     }
 
     async function fastBulkDownloadUrls(urls, onProgress) {
@@ -1864,15 +1907,7 @@
         applyTheme();
       });
 
-      document.getElementById("toggleFullscreenBtn").addEventListener("click", () => {
-        try {
-          if (!document.fullscreenElement) {
-            document.documentElement.requestFullscreen().catch(() => {});
-          } else {
-            document.exitFullscreen().catch(() => {});
-          }
-        } catch (e) {}
-      });
+
 
       // Popover triggers
       document.getElementById("openOfflineBtn").addEventListener("click", () => state.activePopover === "offline" ? closePopover() : openPopover("offline"));
@@ -1893,28 +1928,11 @@
           const bar = document.getElementById("offlineDlBar");
           box.classList.remove("hidden");
 
-          // Step 1: Ensure all 111 Surah texts are cached (12x parallel)
-          let textDone = 0;
-          await runConcurrentPool(SURAHS, 16, async (sMeta) => {
-            if (!offlineSurahSet.has(sMeta.n)) {
-              try { await fetchSurahData(sMeta.n, state.reciter); } catch (err) {}
-            }
-            textDone++;
-            lbl.textContent = `ጽሑፍ ${textDone}/${SURAHS.length}...`;
-          });
-
-          // Step 2: Fast batched bulk download for active Qari
-          const allUrls = [];
-          for (const sMeta of SURAHS) {
-            for (let a = 1; a <= sMeta.ayahs; a++) {
-              allUrls.push(getFallbackAudioUrl(sMeta.n, a, state.reciter));
-            }
-          }
-          await fastBulkDownloadUrls(allUrls, (done, total) => {
+          await runFullQariBackgroundDownload(state.reciter, (done, total) => {
             const pct = Math.round((done / Math.max(1, total)) * 100);
-            lbl.textContent = `${done} / ${total} አያ`;
-            cnt.textContent = `${pct}%`;
-            bar.style.width = `${pct}%`;
+            if (lbl) lbl.textContent = `${done} / ${total} አያ`;
+            if (cnt) cnt.textContent = `${pct}%`;
+            if (bar) bar.style.width = `${pct}%`;
           });
           btn.disabled = false;
           refreshOfflineSurahIndex();
@@ -2128,6 +2146,33 @@
     bindEvents();
     if (window.lucide) lucide.createIcons();
     loadSurah(state.lastPosition ? state.lastPosition.surah : 2, state.lastPosition ? state.lastPosition.ayah : null);
+
+    let autoResumingDl = false;
+    async function checkAndResumePendingDownload() {
+      const pendingRec = getPendingBulkDownload();
+      if (!pendingRec || autoResumingDl || !navigator.onLine) return;
+      autoResumingDl = true;
+      showToast("ያልተጠናቀቀው ኦፍላይን ማውረድ ከጀርባ እየቀጠለ ነው...");
+      try {
+        await runFullQariBackgroundDownload(pendingRec, (done, total) => {
+          const lbl = document.getElementById("offlineDlLabel");
+          const cnt = document.getElementById("offlineDlCount");
+          const bar = document.getElementById("offlineDlBar");
+          const pct = Math.round((done / Math.max(1, total)) * 100);
+          if (lbl) lbl.textContent = `${done} / ${total} አያ`;
+          if (cnt) cnt.textContent = `${pct}%`;
+          if (bar) bar.style.width = `${pct}%`;
+        });
+        refreshOfflineSurahIndex();
+        showToast("ሁሉም 111 ሱራዎች ሙሉ በሙሉ ወርደዋል!");
+      } finally {
+        autoResumingDl = false;
+      }
+    }
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") checkAndResumePendingDownload();
+    });
+    setTimeout(checkAndResumePendingDownload, 2500);
   </script>
 </body>
 </html>
