@@ -824,6 +824,35 @@
       }
     }
 
+    async function runAllWbwBackgroundDownload(reciterId, onProgress) {
+      try { localStorage.setItem("quran_pending_wbw_v1", "1"); } catch (e) {}
+      await acquireWakeLock();
+      try {
+        const allWbwUrls = [];
+        await runConcurrentPool(SURAHS, 16, async (sMeta) => {
+          let stored = await idbGet("surahs", sMeta.n);
+          if (!stored || !Array.isArray(stored.ayahs)) {
+            try {
+              const ayahs = await fetchSurahData(sMeta.n, reciterId);
+              stored = { surahNum: sMeta.n, ayahs };
+            } catch (e) {}
+          }
+          if (stored && Array.isArray(stored.ayahs)) {
+            for (const aObj of stored.ayahs) {
+              const wCount = aObj.words ? aObj.words.length : 0;
+              for (let wIdx = 1; wIdx <= wCount; wIdx++) {
+                allWbwUrls.push(getWordAudioUrl(sMeta.n, aObj.numberInSurah, wIdx));
+              }
+            }
+          }
+        });
+        await fastBulkDownloadUrls(allWbwUrls, onProgress);
+        try { localStorage.removeItem("quran_pending_wbw_v1"); } catch (e) {}
+      } finally {
+        releaseWakeLock();
+      }
+    }
+
     async function refreshOfflineSurahIndex() {
       const keys = await idbGetAllKeys("surahs");
       offlineSurahSet.clear();
@@ -1454,6 +1483,14 @@
               <span>የሁሉንም 114 ሱራዎች ጽሑፍና ድምፅ በፍጥነት አውርድ (${recObj.shortAm})</span>
               <span>⚡</span>
             </button>
+            <button id="dlAllWbwOfflineBtn" type="button" style="width:100%;padding:11px 13px;border-radius:12px;background:#1d4ed8;color:#fff;font-size:12px;font-weight:700;text-align:left;display:flex;justify-content:space-between;align-items:center;">
+              <span>የሁሉንም 114 ሱራዎች ቃል በቃል (WBW) ድምፅ አውርድ</span>
+              <span>⚡</span>
+            </button>
+            <button id="dlCurrentSurahWbwBtn" type="button" style="width:100%;padding:10px 13px;border-radius:12px;background:#0369a1;color:#fff;font-size:12px;font-weight:700;text-align:left;display:flex;justify-content:space-between;align-items:center;">
+              <span>የ${surahMeta.am} ቃል በቃል (WBW) ድምፅ ለኦፍላይን አውርድ</span>
+              <span>⚡</span>
+            </button>
             <button id="dlSurahAllQarisBtn" type="button" style="width:100%;padding:10px 13px;border-radius:12px;background:#047857;color:#fff;font-size:12px;font-weight:700;text-align:left;display:flex;justify-content:space-between;align-items:center;">
               <span>የ${surahMeta.am} ድምፅ በ5ቱም ቃሪዎች በፍጥነት አውርድ</span>
               <span>⚡</span>
@@ -1616,7 +1653,8 @@
       if (myToken !== playRequestToken || !state.isPlaying) return;
 
       if (stored && stored.blob) {
-        audio.src = URL.createObjectURL(stored.blob);
+        if (!blobCache[wbwUrl]) blobCache[wbwUrl] = URL.createObjectURL(stored.blob);
+        audio.src = blobCache[wbwUrl];
         audio.playbackRate = state.speed;
         audio.preservesPitch = true;
         audio.volume = 1;
@@ -1631,49 +1669,115 @@
         audio.volume = 1;
         audio.play().catch(err => {
           if (err && err.name === "AbortError") return;
-          playWordSegmentFallback(ayahNum, wordIdx);
+          playWordSegmentFallback(ayahNum, wordIdx, myToken);
         });
         preloadUrl(wbwUrl);
       } else {
-        playWordSegmentFallback(ayahNum, wordIdx);
+        playWordSegmentFallback(ayahNum, wordIdx, myToken);
       }
     }
 
-    async function playWordSegmentFallback(ayahNum, wordIdx) {
-      const rec = RECITERS.find(r => r.id === state.reciter) || RECITERS[1];
-      const segKey = `${state.currentSurah}_${rec.qdcId || 7}`;
-      let segData = segmentsCache[segKey];
-      if (!segData) segData = await fetchQdcSegments(state.currentSurah, state.reciter);
+    function playSegmentAt(srcUrl, computeWindowFn, token) {
+      return new Promise((resolve) => {
+        const startPlayback = () => {
+          if (token !== playRequestToken || !state.isPlaying) return resolve(false);
+          const dur = segmentAudio.duration;
+          const win = computeWindowFn(dur);
+          if (!win || !(win.end > win.start)) return resolve(false);
+          segmentEndSec = win.end;
+          segmentAudio.playbackRate = state.speed;
+          segmentAudio.preservesPitch = true;
+          const runPlay = () => {
+            if (token !== playRequestToken || !state.isPlaying) return resolve(false);
+            segmentAudio.play().then(() => { startSegmentWatcher(); resolve(true); }).catch(() => resolve(false));
+          };
+          if (Math.abs(segmentAudio.currentTime - win.start) > 0.05) {
+            segmentAudio.addEventListener("seeked", runPlay, { once: true });
+            try { segmentAudio.currentTime = win.start; } catch (e) { runPlay(); }
+          } else {
+            runPlay();
+          }
+        };
+        if (segmentAudio.src !== srcUrl) {
+          segmentAudio.src = srcUrl;
+          segmentAudio.addEventListener("loadedmetadata", startPlayback, { once: true });
+        } else if (segmentAudio.readyState >= 1) {
+          startPlayback();
+        } else {
+          segmentAudio.addEventListener("loadedmetadata", startPlayback, { once: true });
+        }
+      });
+    }
+
+    async function findAnyOfflineAyahBlob(surahNum, ayahNum) {
+      const primaryUrl = getFallbackAudioUrl(surahNum, ayahNum, state.reciter);
+      const primaryStored = await idbGet("audioBlobs", primaryUrl);
+      if (primaryStored && primaryStored.blob) {
+        if (!blobCache[primaryUrl]) blobCache[primaryUrl] = URL.createObjectURL(primaryStored.blob);
+        return { url: blobCache[primaryUrl], reciterId: state.reciter };
+      }
+      for (const r of RECITERS) {
+        if (r.id === state.reciter) continue;
+        const altUrl = getFallbackAudioUrl(surahNum, ayahNum, r.id);
+        const altStored = await idbGet("audioBlobs", altUrl);
+        if (altStored && altStored.blob) {
+          if (!blobCache[altUrl]) blobCache[altUrl] = URL.createObjectURL(altStored.blob);
+          return { url: blobCache[altUrl], reciterId: r.id };
+        }
+      }
+      if (navigator.onLine) {
+        const fetched = await fetchAudioBlobUrl(primaryUrl);
+        if (fetched) return { url: fetched, reciterId: state.reciter };
+      }
+      return null;
+    }
+
+    async function playWordSegmentFallback(ayahNum, wordIdx, token = playRequestToken) {
+      const ayahObj = state.currentAyahs.find(a => a.numberInSurah === ayahNum);
+      const offlineAyah = await findAnyOfflineAyahBlob(state.currentSurah, ayahNum);
+      if (token !== playRequestToken || !state.isPlaying) return;
+
+      const effectiveRecId = offlineAyah ? offlineAyah.reciterId : state.reciter;
+      const rec = RECITERS.find(r => r.id === effectiveRecId) || RECITERS[1];
+      const segKey = rec.id === "ar.mahermuaiqly" ? `${state.currentSurah}_maher_v3` : `${state.currentSurah}_${rec.qdcId || 7}`;
+      let segData = segmentsCache[segKey] || (await idbGet("audioBlobs", `seg://${segKey}`) || {}).data;
+      if (!segData && navigator.onLine) segData = await fetchQdcSegments(state.currentSurah, effectiveRecId);
+      if (token !== playRequestToken || !state.isPlaying) return;
+
       const vTiming = segData && segData.verses && segData.verses[ayahNum];
       const wordSeg = vTiming && vTiming.segs && vTiming.segs[wordIdx];
 
-      const ayahObj = state.currentAyahs.find(a => a.numberInSurah === ayahNum);
-      const ayahBlob = ayahObj ? await fetchAudioBlobUrl(ayahObj.audio) : null;
-      if (ayahBlob && vTiming && wordSeg && wordSeg[1] > wordSeg[0]) {
-        const relStart = Math.max(0, (wordSeg[0] - vTiming.fromMs - 25) / 1000);
-        segmentEndSec = Math.max(relStart + 0.15, (wordSeg[1] - vTiming.fromMs + 35) / 1000);
-        segmentAudio.src = ayahBlob;
-        segmentAudio.currentTime = relStart;
-        segmentAudio.playbackRate = state.speed;
-        segmentAudio.preservesPitch = true;
-        segmentAudio.play().then(() => startSegmentWatcher()).catch(() => {
-          state.isPlaying = false; updateBottomBar(); showToast("የቃሉን ድምፅ ማጫወት አልተቻለም።");
-        });
-        return;
+      if (offlineAyah && offlineAyah.url) {
+        const ok = await playSegmentAt(offlineAyah.url, (dur) => {
+          if (vTiming && wordSeg && wordSeg[1] > wordSeg[0]) {
+            const s = Math.max(0, (wordSeg[0] - vTiming.fromMs - 25) / 1000);
+            const e = Math.max(s + 0.18, (wordSeg[1] - vTiming.fromMs + 35) / 1000);
+            return { start: s, end: (dur && isFinite(dur)) ? Math.min(dur, e) : e };
+          }
+          if (ayahObj && dur && isFinite(dur)) {
+            const cum = ayahCumWeights(ayahObj);
+            const totalW = cum[cum.length - 1] || 1;
+            const prevW = wordIdx > 1 ? cum[wordIdx - 2] : 0;
+            const curW = cum[wordIdx - 1] || totalW;
+            const s = Math.max(0, (prevW / totalW) * dur - 0.03);
+            const e = Math.min(dur, Math.max(s + 0.2, (curW / totalW) * dur + 0.06));
+            return { start: s, end: e };
+          }
+          return null;
+        }, token);
+        if (ok) return;
       }
 
       if (navigator.onLine && segData && segData.audioUrl && wordSeg && wordSeg[1] > wordSeg[0]) {
-        segmentEndSec = (wordSeg[1] + 35) / 1000;
-        if (segmentAudio.src !== segData.audioUrl) segmentAudio.src = segData.audioUrl;
-        segmentAudio.currentTime = Math.max(0, (wordSeg[0] - 25) / 1000);
-        segmentAudio.playbackRate = state.speed;
-        segmentAudio.preservesPitch = true;
-        segmentAudio.play().then(() => startSegmentWatcher()).catch(() => {
-          state.isPlaying = false; updateBottomBar(); showToast("የቃሉን ድምፅ ማጫወት አልተቻለም።");
-        });
-      } else {
-        state.isPlaying = false; updateBottomBar(); showToast("ቃሉ ኦፍላይን አልወረደም፤ አንድ ጊዜ በኢንተርኔት ያውርዱት።");
+        const ok = await playSegmentAt(segData.audioUrl, () => ({
+          start: Math.max(0, (wordSeg[0] - 25) / 1000),
+          end: (wordSeg[1] + 35) / 1000
+        }), token);
+        if (ok) return;
       }
+
+      state.isPlaying = false; updateBottomBar();
+      showToast("ቃሉ ኦፍላይን አልወረደም፤ ከላይ ባለው የማውረጃ ቁልፍ የሱራውን ድምፅ ያውርዱ።");
     }
 
     let playRequestToken = 0;
@@ -2046,7 +2150,11 @@
     }
 
     audio.addEventListener("error", () => {
-      if (!state.isPlaying || state.playMode === "word" || state.playingAyah === null) return;
+      if (!state.isPlaying || state.playingAyah === null) return;
+      if (state.playMode === "word" && state.playingWord) {
+        playWordSegmentFallback(state.playingWord.ayah, state.playingWord.wordIdx, playRequestToken);
+        return;
+      }
       if (!state.usedFallbackForCurrent) {
         state.usedFallbackForCurrent = true;
         if (state.reciter === "ar.yasseraldosari") {
@@ -2127,6 +2235,15 @@
         document.getElementById("ayahLoadingState").classList.add("hidden");
         buildMushafDOM();
         for (let i = 0; i < Math.min(3, state.currentAyahs.length); i++) preloadUrl(state.currentAyahs[i].audio);
+        if (navigator.onLine) {
+          const wUrls = [];
+          for (const aObj of state.currentAyahs) {
+            for (let wi = 1; wi <= (aObj.words ? aObj.words.length : 0); wi++) wUrls.push(getWordAudioUrl(surahNum, aObj.numberInSurah, wi));
+          }
+          if (wUrls.length > 0 && wUrls.length <= 150) {
+            setTimeout(() => { fastBulkDownloadUrls(wUrls, () => {}); }, 800);
+          }
+        }
         if (scrollToAyah) jumpToAyahInCurrentSurah(scrollToAyah);
       } catch (err) {
         document.getElementById("ayahLoadingState").classList.add("hidden");
@@ -2250,6 +2367,44 @@
           });
           btn.disabled = false; refreshOfflineSurahIndex();
           showToast("ሁሉም 114 ሱራዎች በፍጥነት ለኦፍላይን ተቀምጠዋል!");
+          return;
+        }
+        if (e.target.closest("#dlAllWbwOfflineBtn")) {
+          const btn = e.target.closest("#dlAllWbwOfflineBtn");
+          btn.disabled = true;
+          document.getElementById("offlineDlProgressBox").classList.remove("hidden");
+          await runAllWbwBackgroundDownload(state.reciter, (done, total) => {
+            const lbl = document.getElementById("offlineDlLabel"), cnt = document.getElementById("offlineDlCount"), bar = document.getElementById("offlineDlBar");
+            const pct = Math.round((done / Math.max(1, total)) * 100);
+            if (lbl) lbl.textContent = `ቃል በቃል (114 ሱራ): ${done} / ${total} ቃል`;
+            if (cnt) cnt.textContent = `${pct}%`;
+            if (bar) bar.style.width = `${pct}%`;
+          });
+          btn.disabled = false; refreshOfflineSurahIndex();
+          showToast("የሁሉም 114 ሱራዎች ቃል በቃል ድምፅ ለኦፍላይን ወርዷል!");
+          return;
+        }
+        if (e.target.closest("#dlCurrentSurahWbwBtn")) {
+          const btn = e.target.closest("#dlCurrentSurahWbwBtn");
+          btn.disabled = true;
+          document.getElementById("offlineDlProgressBox").classList.remove("hidden");
+          const sMeta = SURAHS.find(x => x.n === state.currentSurah);
+          const allUrls = [];
+          for (const aObj of (state.currentAyahs || [])) {
+            allUrls.push(aObj.audio);
+            for (let wIdx = 1; wIdx <= (aObj.words ? aObj.words.length : 0); wIdx++) {
+              allUrls.push(getWordAudioUrl(sMeta.n, aObj.numberInSurah, wIdx));
+            }
+          }
+          await fastBulkDownloadUrls(allUrls, (done, total) => {
+            const lbl = document.getElementById("offlineDlLabel"), cnt = document.getElementById("offlineDlCount"), bar = document.getElementById("offlineDlBar");
+            const pct = Math.round((done / Math.max(1, total)) * 100);
+            if (lbl) lbl.textContent = `${sMeta.am} ቃል በቃል: ${done}/${total}`;
+            if (cnt) cnt.textContent = `${pct}%`;
+            if (bar) bar.style.width = `${pct}%`;
+          });
+          btn.disabled = false;
+          showToast(`${sMeta.am} ቃል በቃል ለኦፍላይን ተቀምጧል!`);
           return;
         }
         if (e.target.closest("#dlSurahAllQarisBtn")) {
@@ -2409,20 +2564,35 @@
 
     let autoResumingDl = false;
     async function checkAndResumePendingDownload() {
+      let pendingWbw = false;
+      try { pendingWbw = localStorage.getItem("quran_pending_wbw_v1") === "1"; } catch (e) {}
       const pendingRec = getPendingBulkDownload();
-      if (!pendingRec || autoResumingDl || !navigator.onLine) return;
+      if ((!pendingRec && !pendingWbw) || autoResumingDl || !navigator.onLine) return;
       autoResumingDl = true;
       showToast("ያልተጠናቀቀው ኦፍላይን ማውረድ ከጀርባ እየቀጠለ ነው...");
       try {
-        await runFullQariBackgroundDownload(pendingRec, (done, total) => {
-          const lbl = document.getElementById("offlineDlLabel"), cnt = document.getElementById("offlineDlCount"), bar = document.getElementById("offlineDlBar");
-          const pct = Math.round((done / Math.max(1, total)) * 100);
-          if (lbl) lbl.textContent = `${done} / ${total} አያ`;
-          if (cnt) cnt.textContent = `${pct}%`;
-          if (bar) bar.style.width = `${pct}%`;
-        });
-        refreshOfflineSurahIndex();
-        showToast("ሁሉም 114 ሱራዎች ሙሉ በሙሉ ወርደዋል!");
+        if (pendingRec) {
+          await runFullQariBackgroundDownload(pendingRec, (done, total) => {
+            const lbl = document.getElementById("offlineDlLabel"), cnt = document.getElementById("offlineDlCount"), bar = document.getElementById("offlineDlBar");
+            const pct = Math.round((done / Math.max(1, total)) * 100);
+            if (lbl) lbl.textContent = `${done} / ${total} አያ`;
+            if (cnt) cnt.textContent = `${pct}%`;
+            if (bar) bar.style.width = `${pct}%`;
+          });
+          refreshOfflineSurahIndex();
+          showToast("ሁሉም 114 ሱራዎች ሙሉ በሙሉ ወርደዋል!");
+        }
+        if (pendingWbw) {
+          await runAllWbwBackgroundDownload(state.reciter, (done, total) => {
+            const lbl = document.getElementById("offlineDlLabel"), cnt = document.getElementById("offlineDlCount"), bar = document.getElementById("offlineDlBar");
+            const pct = Math.round((done / Math.max(1, total)) * 100);
+            if (lbl) lbl.textContent = `ቃል በቃል: ${done} / ${total} ቃል`;
+            if (cnt) cnt.textContent = `${pct}%`;
+            if (bar) bar.style.width = `${pct}%`;
+          });
+          refreshOfflineSurahIndex();
+          showToast("የሁሉም 114 ሱራዎች ቃል በቃል ድምፅ ወርዷል!");
+        }
       } finally { autoResumingDl = false; }
     }
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkAndResumePendingDownload(); });
