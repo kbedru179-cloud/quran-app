@@ -13,7 +13,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23064e3b'/%3E%3Cpath d='M18 20h12c2 0 4 1.5 4 4v22c-1.5-1.5-3.5-2-6-2H18V20zm28 0H34c-2 0-4 1.5-4 4v22c1.5-1.5 3.5-2 6-2h10V20z' fill='%23fbbf24'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+Ethiopic:wght@400;500;600;700&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+Ethiopic:wght@400;500;600;700&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
@@ -49,7 +49,7 @@
     button, input { font-family: inherit; color: inherit; }
     button { border: none; background: none; cursor: pointer; }
     .hidden { display: none !important; }
-    .font-arabic { font-family: 'Scheherazade New', 'Amiri', 'Traditional Arabic', serif; }
+    .font-arabic { font-family: 'Amiri Quran', 'Scheherazade New', 'Amiri', 'Traditional Arabic', serif; }
 
     /* Header */
     .app-header {
@@ -155,20 +155,6 @@
     .trans-body { line-height: 1.55; max-height: 76px; overflow-y: auto; color: var(--text); }
 
     /* Range Action Bar */
-    .range-bar {
-      position: sticky; top: 52px; z-index: 21;
-      background-color: #292011; border: 1px solid #d97706; color: #fef3c7;
-      border-radius: 12px; padding: 10px 12px;
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
-    }
-    .range-btn-play {
-      padding: 6px 12px; border-radius: 8px; background: #059669; color: #fff;
-      font-size: 12px; font-weight: 700;
-    }
-    .range-btn-sec {
-      padding: 6px 10px; border-radius: 8px; background: #27272a; color: #a7f3d0;
-      font-size: 12px; font-weight: 600;
-    }
 
     /* Mushaf Page */
     .mushaf-page {
@@ -190,10 +176,10 @@
     }
     .bismillah-ar { font-size: 26px; line-height: 1.9; }
     .mushaf-text-flow {
-      font-family: 'Scheherazade New', 'Amiri', 'Traditional Arabic', serif;
+      font-family: 'Amiri Quran', 'Scheherazade New', 'Amiri', 'Traditional Arabic', serif;
       direction: rtl; text-align: justify; text-align-last: center;
-      font-size: clamp(20px, 4.7vw, 28px);
-      line-height: 2.28; word-spacing: 0.14em;
+      font-size: clamp(21px, 4.8vw, 29px);
+      line-height: 2.45; word-spacing: 0.08em;
       touch-action: pan-y;
     }
     .ayah-span { border-radius: 6px; padding: 2px 0; transition: background-color 0.12s ease; }
@@ -203,7 +189,7 @@
     .ayah-span.is-learned .ayah-badge { border-color: #10b981; background-color: #065f46; color: #ecfdf5; }
     .ayah-span.is-bookmarked .ayah-badge { background-color: #f59e0b; border-color: #fbbf24; color: #1c1917 !important; }
 
-    .word-token { display: inline; padding: 1px 3px; border-radius: 6px; cursor: pointer; }
+    .word-token { display: inline; padding: 1px 1px; border-radius: 6px; cursor: pointer; }
     .word-token.is-word-playing { background-color: rgba(37, 99, 235, 0.55); box-shadow: 0 0 0 2px #60a5fa; color: #ffffff; }
     body.theme-light .word-token.is-word-playing { background-color: rgba(37, 99, 235, 0.25); box-shadow: 0 0 0 2px #1d4ed8; color: #0f172a; }
 
@@ -328,9 +314,9 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
         </button>
         <button id="headerSurahPickerBtn" type="button" class="surah-title-btn">
-          <span id="surahNumberBadge" class="surah-num-tag">2.</span>
-          <span id="currentSurahTitle" class="surah-title-text">አል-በቀራ</span>
-          <span id="surahLearnedCount" class="surah-count-tag">(0/286)</span>
+          <span id="surahNumberBadge" class="surah-num-tag">1.</span>
+          <span id="currentSurahTitle" class="surah-title-text">አል-ፋቲሐ</span>
+          <span id="surahLearnedCount" class="surah-count-tag">(0/7)</span>
         </button>
       </div>
 
@@ -361,7 +347,7 @@
     <aside class="app-sidebar-desktop">
       <div class="sidebar-head">
         <div class="sidebar-head-row">
-          <span class="sidebar-title">ሱራዎች (2 - 112)</span>
+          <span class="sidebar-title">ሱራዎች (1 - 114)</span>
           <span id="overallProgressBadge" class="sidebar-badge">0 አያ</span>
         </div>
         <input id="surahSearchDesktop" type="text" placeholder="ሱራ ፈልግ..." class="search-input" />
@@ -374,7 +360,7 @@
     <aside id="surahDrawerMobile" class="app-drawer-mobile">
       <div class="sidebar-head" style="display:flex;justify-content:space-between;align-items:center;">
         <div>
-          <div class="sidebar-title">ሱራ ይምረጡ (2 - 112)</div>
+          <div class="sidebar-title">ሱራ ይምረጡ (1 - 114)</div>
           <div id="overallProgressMobile" style="font-size:11px;color:var(--text-muted)">0 አያ ተምረዋል</div>
         </div>
         <button id="closeSurahDrawerBtn" type="button" class="icon-btn">✕</button>
@@ -387,16 +373,6 @@
 
     <!-- Main Mushaf Column -->
     <main class="main-col">
-      <!-- Range Action Bar -->
-      <section id="rangeActionBar" class="range-bar hidden">
-        <span id="rangeSummaryText" style="font-size:12px;font-weight:700;">ከአያ 1 እስከ አያ 5</span>
-        <div style="display:flex;gap:6px;align-items:center;">
-          <button id="playRangeBtn" type="button" class="range-btn-play">▶ አስቀራ</button>
-          <button id="markRangeLearnedBtn" type="button" class="range-btn-sec">✓ ተምሬዋለሁ</button>
-          <button id="clearRangeBtn" type="button" class="range-btn-sec">✕</button>
-        </div>
-      </section>
-
       <!-- Sticky Amharic Translation -->
       <div id="liveTranslationCard" class="sticky-trans-card hidden">
         <div class="trans-head">
@@ -409,11 +385,11 @@
       <!-- Mushaf Page -->
       <section class="mushaf-page">
         <div class="surah-ornate-banner">
-          <p id="mushafBannerArabic" class="font-arabic surah-banner-ar" dir="rtl">سُورَةُ البقرة</p>
+          <p id="mushafBannerArabic" class="font-arabic surah-banner-ar" dir="rtl">سُورَةُ الفاتحة</p>
         </div>
 
         <div id="bismillahBanner" class="bismillah-box">
-          <p class="font-arabic bismillah-ar" dir="rtl">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
+          <p class="font-arabic bismillah-ar" dir="rtl">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>
         </div>
 
         <div id="ayahLoadingState" class="state-box">
@@ -494,6 +470,7 @@
 
   <script>
     const SURAHS = [
+      { n: 1, ar: "الفاتحة", en: "Al-Faatiha", am: "አል-ፋቲሐ", ayahs: 7 },
       { n: 2, ar: "البقرة", en: "Al-Baqarah", am: "አል-በቀራ", ayahs: 286 },
       { n: 3, ar: "آل عمران", en: "Aal-i-Imraan", am: "አሊ-ኢምራን", ayahs: 200 },
       { n: 4, ar: "النساء", en: "An-Nisaa", am: "አን-ኒሳእ", ayahs: 176 },
@@ -506,7 +483,7 @@
       { n: 11, ar: "هود", en: "Hud", am: "ሁድ", ayahs: 123 },
       { n: 12, ar: "يوسف", en: "Yusuf", am: "ዩሱፍ", ayahs: 111 },
       { n: 13, ar: "الرعد", en: "Ar-Ra'd", am: "አር-ረዕድ", ayahs: 43 },
-      { n: 14, ar: "ابراهيم", en: "Ibrahim", am: "ኢብራሂም", ayahs: 52 },
+      { n: 14, ar: "إبراهيم", en: "Ibrahim", am: "ኢብራሂም", ayahs: 52 },
       { n: 15, ar: "الحجر", en: "Al-Hijr", am: "አል-ሒጅር", ayahs: 99 },
       { n: 16, ar: "النحل", en: "An-Nahl", am: "አን-ነሕል", ayahs: 128 },
       { n: 17, ar: "الإسراء", en: "Al-Israa", am: "አል-ኢስራእ", ayahs: 111 },
@@ -604,15 +581,17 @@
       { n: 109, ar: "الكافرون", en: "Al-Kaafiroon", am: "አል-ካፊሩን", ayahs: 6 },
       { n: 110, ar: "النصر", en: "An-Nasr", am: "አን-ነስር", ayahs: 3 },
       { n: 111, ar: "المسد", en: "Al-Masad", am: "አል-መሰድ", ayahs: 5 },
-      { n: 112, ar: "الإخلاص", en: "Al-Ikhlaas", am: "አል-ኢኽላስ (ቁል ሁወላሁ)", ayahs: 4 }
+      { n: 112, ar: "الإخلاص", en: "Al-Ikhlaas", am: "አል-ኢኽላስ (ቁል ሁወላሁ)", ayahs: 4 },
+      { n: 113, ar: "الفلق", en: "Al-Falaq", am: "አል-ፈለቅ", ayahs: 5 },
+      { n: 114, ar: "الناس", en: "An-Naas", am: "አን-ናስ", ayahs: 6 }
     ];
 
     const RECITERS = [
-      { id: "ar.abdurrahmaansudais", qdcId: 3, shortAm: "ሱደይስ", nameAm: "ሼኽ አብዱራህማን አስ-ሱደይስ", nameAr: "السديس", fallbackFolder: "Abdurrahmaan_As-Sudais_192kbps" },
-      { id: "ar.alafasy", qdcId: 7, shortAm: "አል-አፋሲ", nameAm: "ሼኽ ሚሻሪ ራሺድ አል-አፋሲ", nameAr: "العفاسي", fallbackFolder: "Alafasy_128kbps" },
-      { id: "ar.abdulbasitmurattal", qdcId: 2, shortAm: "አብዱል ባሲጥ", nameAm: "ሼኽ አብዱል ባሲጥ", nameAr: "عبد الباسط", fallbackFolder: "Abdul_Basit_Murattal_192kbps" },
-      { id: "ar.mahermuaiqly", qdcId: 10, shortAm: "ማሂር", nameAm: "ሼኽ ማሂር አል-ሙአይቅሊ", nameAr: "ماهر المعيقلي", fallbackFolder: "MaherAlMuaiqly128kbps" },
-      { id: "ar.yasseraldosari", qdcId: 11, shortAm: "ያሲር አል-ዶሰሪ", nameAm: "ሼኽ ያሲር አል-ዶሰሪ", nameAr: "ياسر الدوسري", fallbackFolder: "Yasser_Ad-Dussary_128kbps", directEveryAyah: true }
+      { id: "ar.abdurrahmaansudais", qdcId: 3, preferQdcAudio: true, shortAm: "ሱደይስ", nameAm: "ሼኽ አብዱራህማን አስ-ሱደይስ", nameAr: "السديس", fallbackFolder: "Abdurrahmaan_As-Sudais_192kbps" },
+      { id: "ar.alafasy", qdcId: 7, preferQdcAudio: true, shortAm: "አል-አፋሲ", nameAm: "ሼኽ ሚሻሪ ራሺድ አል-አፋሲ", nameAr: "العفاسي", fallbackFolder: "Alafasy_128kbps" },
+      { id: "ar.abdulbasitmurattal", qdcId: 2, preferQdcAudio: true, shortAm: "አብዱል ባሲጥ", nameAm: "ሼኽ አብዱል ባሲጥ", nameAr: "عبد الباسط", fallbackFolder: "Abdul_Basit_Murattal_192kbps" },
+      { id: "ar.mahermuaiqly", qdcId: null, preferQdcAudio: true, mp3Server: "https://server12.mp3quran.net/maher/", shortAm: "ማሂር", nameAm: "ሼኽ ማሂር አል-ሙአይቅሊ", nameAr: "ماهر المعيقلي", fallbackFolder: "MaherAlMuaiqly128kbps" },
+      { id: "ar.yasseraldosari", qdcId: 174, preferQdcAudio: true, shortAm: "ያሲር አል-ዶሰሪ", nameAm: "ሼኽ ያሲር አል-ዶሰሪ", nameAr: "ياسر الدوسري", fallbackFolder: "Yasser_Ad-Dussary_128kbps", directEveryAyah: true }
     ];
 
     const REPEAT_OPTIONS = [
@@ -631,7 +610,7 @@
     const STORAGE_KEY = "quran_memorizer_progress_v3";
 
     const state = {
-      currentSurah: 2,
+      currentSurah: 1,
       reciter: "ar.abdurrahmaansudais",
       speed: 1.0,
       repeat: 1,
@@ -655,8 +634,31 @@
       lastPosition: null
     };
 
-    const audio = new Audio();
-    audio.preload = "auto";
+    const decks = [new Audio(), new Audio()];
+    decks[0].preload = "auto";
+    decks[1].preload = "auto";
+    let activeDeckIdx = 0;
+    function getAudio() { return decks[activeDeckIdx]; }
+    function getStandbyAudio() { return decks[1 - activeDeckIdx]; }
+    const audio = {
+      get src() { return getAudio().src; },
+      set src(v) { getAudio().src = v; },
+      get currentTime() { return getAudio().currentTime; },
+      set currentTime(v) { getAudio().currentTime = v; },
+      get duration() { return getAudio().duration; },
+      get playbackRate() { return getAudio().playbackRate; },
+      set playbackRate(v) { decks[0].playbackRate = v; decks[1].playbackRate = v; },
+      get preservesPitch() { return getAudio().preservesPitch; },
+      set preservesPitch(v) { decks[0].preservesPitch = v; decks[1].preservesPitch = v; },
+      get volume() { return getAudio().volume; },
+      set volume(v) { decks[0].volume = v; decks[1].volume = v; },
+      play() { return getAudio().play(); },
+      pause() { decks[0].pause(); decks[1].pause(); },
+      addEventListener(ev, fn, opts) {
+        decks[0].addEventListener(ev, (e) => { if (activeDeckIdx === 0) fn(e); }, opts);
+        decks[1].addEventListener(ev, (e) => { if (activeDeckIdx === 1) fn(e); }, opts);
+      }
+    };
     let transitionTimer = null;
     const segmentAudio = new Audio();
     segmentAudio.preload = "auto";
@@ -664,6 +666,9 @@
     let segmentRafId = null;
     let rangeStreamRafId = null;
     const segmentsCache = {};
+    let activeStream = null;   // continuous surah-stream currently playing (for resume)
+    let pausedStream = null;   // stream paused by the user (resume at exact second)
+    let pausedWeb = null;      // WebAudio range paused by the user
 
     const DB_NAME = "quran_offline_v1";
     let dbPromise = null;
@@ -880,7 +885,7 @@
           if (typeof parsed.showTranslation === "boolean") state.showTranslation = parsed.showTranslation;
           if (parsed.theme === "light" || parsed.theme === "dark") state.theme = parsed.theme;
           if (parsed.memorized && typeof parsed.memorized === "object") state.memorized = parsed.memorized;
-          if (parsed.lastPosition && parsed.lastPosition.surah >= 2 && parsed.lastPosition.surah <= 112) {
+          if (parsed.lastPosition && parsed.lastPosition.surah >= 1 && parsed.lastPosition.surah <= 114) {
             state.lastPosition = parsed.lastPosition;
           }
         }
@@ -918,7 +923,10 @@
 
     function stripBismillah(text, surahNum, ayahNum) {
       if (surahNum === 1 || surahNum === 9 || ayahNum !== 1) return text;
-      return text.replace(/^بِسْمِ\s+ٱ?للَّهِ\s+ٱ?لرَّحْمَ[ـٰ]?نِ\s+ٱ?لرَّحِيمِ\s*/u, "").trim();
+      return text.replace(
+        /^ب[\u064B-\u065F\u0670]*س[\u064B-\u065F\u0670]*م[\u064B-\u065F\u0670]*\s+[اٱ]ل[\u064B-\u065F\u0670]*ل[\u064B-\u065F\u0670]*ه[\u064B-\u065F\u0670]*\s+[اٱ]ل[\u064B-\u065F\u0670]*ر[\u064B-\u065F\u0670]*ح[\u064B-\u065F\u0670]*م[\u064B-\u065F\u0670\u0640]*ن[\u064B-\u065F\u0670]*\s+[اٱ]ل[\u064B-\u065F\u0670]*ر[\u064B-\u065F\u0670]*ح[\u064B-\u065F\u0670]*ي[\u064B-\u065F\u0670]*م[\u064B-\u065F\u0670]*\s*/u,
+        ""
+      ).trim();
     }
 
     function tokenizeArabicWordsFallback(text, surahNum, ayahNum) {
@@ -942,7 +950,7 @@
     async function fetchQuranComWords(surahNum) {
       if (wordsCache[surahNum]) return wordsCache[surahNum];
       try {
-        const firstRes = await fetch(`https://api.quran.com/api/v4/verses/by_chapter/${surahNum}?words=true&word_fields=text_uthmani,audio_url&per_page=50&page=1`);
+        const firstRes = await fetch(`https://api.quran.com/api/v4/verses/by_chapter/${surahNum}?words=true&fields=text_uthmani&word_fields=text_uthmani,audio_url&per_page=50&page=1`);
         if (!firstRes.ok) return null;
         const firstJson = await firstRes.json();
         const verses = [...(firstJson.verses || [])];
@@ -951,7 +959,7 @@
           const pagePromises = [];
           for (let p = 2; p <= totalPages; p++) {
             pagePromises.push(
-              fetch(`https://api.quran.com/api/v4/verses/by_chapter/${surahNum}?words=true&word_fields=text_uthmani,audio_url&per_page=50&page=${p}`)
+              fetch(`https://api.quran.com/api/v4/verses/by_chapter/${surahNum}?words=true&fields=text_uthmani&word_fields=text_uthmani,audio_url&per_page=50&page=${p}`)
                 .then(r => r.ok ? r.json() : null)
             );
           }
@@ -961,7 +969,9 @@
           }
         }
         const byAyah = {};
+        const verseTexts = {};
         for (const v of verses) {
+          if (v.text_uthmani) verseTexts[v.verse_number] = v.text_uthmani;
           const ayahNum = v.verse_number;
           const wordItems = [];
           for (const w of (v.words || [])) {
@@ -975,14 +985,114 @@
           }
           byAyah[ayahNum] = wordItems;
         }
-        wordsCache[surahNum] = byAyah;
-        return byAyah;
+        wordsCache[surahNum] = { words: byAyah, texts: verseTexts };
+        return wordsCache[surahNum];
       } catch (e) { return null; }
+    }
+
+    // =========================================================================
+    // REBUILT GAPLESS AUDIO ENGINE (Quran.com v4 Continuous Stream + WebAudio Gapless)
+    // =========================================================================
+    let v4RecitersResolved = false;
+    async function resolveV4ChapterReciters() {
+      if (v4RecitersResolved) return;
+      v4RecitersResolved = true;
+      try {
+        const r = await fetch("https://api.quran.com/api/v4/resources/chapter_reciters?language=en");
+        if (!r.ok) return;
+        const j = await r.json();
+        const list = j && j.reciters;
+        if (!Array.isArray(list)) return;
+        const matchMap = {
+          "ar.abdurrahmaansudais": ["sudais"],
+          "ar.alafasy": ["afasy", "alafasy"],
+          "ar.abdulbasitmurattal": ["basit", "baset"],
+          "ar.mahermuaiqly": ["maher", "muaiqly", "mu'aiqly", "muaqly", "mu'aqly", "meaqli"],
+          "ar.yasseraldosari": ["dosari", "dussary"]
+        };
+        for (const rec of RECITERS) {
+          const keywords = matchMap[rec.id] || [];
+          const found = list.find(item => {
+            const n = ((item.name || "") + " " + (item.translated_name && item.translated_name.name || "")).toLowerCase();
+            return keywords.some(k => n.includes(k));
+          });
+          if (found && found.id) rec.qdcId = found.id;
+        }
+      } catch (e) {}
+    }
+
+    let maherMp3ReadId = null;
+    async function resolveMaherMp3ReadId() {
+      if (maherMp3ReadId) return maherMp3ReadId;
+      try {
+        const cached = localStorage.getItem("maher_mp3read_v1");
+        if (cached) { maherMp3ReadId = Number(cached); return maherMp3ReadId; }
+      } catch (e) {}
+      try {
+        const [readsRes, recitersRes] = await Promise.all([
+          fetch("https://mp3quran.net/api/v3/ayat_timing/reads").then(r => r.ok ? r.json() : null).catch(() => null),
+          fetch("https://www.mp3quran.net/api/v3/reciters?language=eng").then(r => r.ok ? r.json() : null).catch(() => null)
+        ]);
+        const readsList = Array.isArray(readsRes) ? readsRes : (readsRes && readsRes.reads) || [];
+        const matchRead = readsList.find(item => {
+          const hay = ((item.name || "") + " " + (item.name_en || "") + " " + (item.reciter_name || "")).toLowerCase();
+          return hay.includes("maher") || hay.includes("muaiqly") || hay.includes("muaqly") || hay.includes("المعيقلي");
+        });
+        if (matchRead && matchRead.id) maherMp3ReadId = Number(matchRead.id);
+        const recitersList = (recitersRes && recitersRes.reciters) || [];
+        const matchRec = recitersList.find(item => {
+          const hay = (item.name || "").toLowerCase();
+          return hay.includes("maher") || hay.includes("muaiqly") || hay.includes("المعيقلي");
+        });
+        const maherObj = RECITERS.find(r => r.id === "ar.mahermuaiqly");
+        if (matchRec && Array.isArray(matchRec.moshaf) && matchRec.moshaf.length > 0) {
+          const hafs = matchRec.moshaf.find(m => m.moshaf_type === 11 || /hafs|حفص/i.test(m.name || "")) || matchRec.moshaf[0];
+          if (hafs && hafs.server && maherObj) maherObj.mp3Server = hafs.server.endsWith("/") ? hafs.server : (hafs.server + "/");
+          if (!maherMp3ReadId && hafs && hafs.id) maherMp3ReadId = Number(hafs.id);
+        }
+        if (maherMp3ReadId) {
+          try { localStorage.setItem("maher_mp3read_v1", String(maherMp3ReadId)); } catch (e) {}
+        }
+      } catch (e) {}
+      return maherMp3ReadId;
     }
 
     async function fetchQdcSegments(surahNum, reciterId) {
       const rec = RECITERS.find(r => r.id === reciterId) || RECITERS[1];
-      const qdcId = rec.qdcId || 7;
+      if (rec.id === "ar.mahermuaiqly") {
+        const mKey = `${surahNum}_maher_v3`;
+        if (segmentsCache[mKey]) return segmentsCache[mKey];
+        const storedM = await idbGet("audioBlobs", `seg://${mKey}`);
+        if (storedM && storedM.data) { segmentsCache[mKey] = storedM.data; return storedM.data; }
+        const readId = await resolveMaherMp3ReadId();
+        if (readId && rec.mp3Server) {
+          try {
+            const r = await fetch(`https://mp3quran.net/api/v3/ayat_timing?surah=${surahNum}&read=${readId}`);
+            if (r.ok) {
+              const arr = await r.json();
+              if (Array.isArray(arr) && arr.length > 0) {
+                const verses = {};
+                for (const item of arr) {
+                  const aNum = Number(item.ayah);
+                  if (aNum >= 1 && typeof item.start_time === "number" && typeof item.end_time === "number") {
+                    verses[aNum] = { fromMs: item.start_time, toMs: item.end_time, segs: {} };
+                  }
+                }
+                if (Object.keys(verses).length > 0) {
+                  const data = { qdcId: "maher_mp3", audioUrl: `${rec.mp3Server}${pad3(surahNum)}.mp3`, verses, hasAnySegs: false };
+                  segmentsCache[mKey] = data;
+                  idbPut("audioBlobs", { url: `seg://${mKey}`, data });
+                  return data;
+                }
+              }
+            }
+          } catch (e) {}
+        }
+      }
+
+      await resolveV4ChapterReciters();
+      if (!rec.qdcId) return null;
+      const qdcId = rec.qdcId;
       const key = `${surahNum}_${qdcId}`;
       if (segmentsCache[key]) return segmentsCache[key];
       const storedSeg = await idbGet("audioBlobs", `seg://${key}`);
@@ -990,36 +1100,182 @@
         segmentsCache[key] = storedSeg.data;
         return storedSeg.data;
       }
-      const tryFetch = async (idToTry) => {
-        try {
-          const r = await fetch(`https://api.qurancdn.com/api/qdc/audio/reciters/${idToTry}/audio_files?chapter=${surahNum}&segments=true`);
-          if (!r.ok) return null;
-          const j = await r.json();
-          const af = j && j.audio_files && j.audio_files[0];
-          if (!af || !af.audio_url || !Array.isArray(af.verse_timings)) return null;
-          const verses = {};
-          let hasAnySegs = false;
-          for (const vt of af.verse_timings) {
-            const ayahNum = Number(String(vt.verse_key).split(":")[1]);
-            const segMap = {};
-            for (const seg of (vt.segments || [])) {
-              if (Array.isArray(seg) && seg.length >= 3) { segMap[seg[0]] = [seg[1], seg[2]]; hasAnySegs = true; }
-            }
-            verses[ayahNum] = { fromMs: vt.timestamp_from, toMs: vt.timestamp_to, segs: segMap };
+      try {
+        const r = await fetch(`https://api.quran.com/api/v4/chapter_recitations/${qdcId}/${surahNum}?segments=true`);
+        if (!r.ok) return null;
+        const j = await r.json();
+        const af = j && j.audio_file;
+        const ts = af && af.timestamps;
+        if (!af || !af.audio_url || !Array.isArray(ts)) return null;
+        const verses = {};
+        let hasAnySegs = false;
+        for (const vt of ts) {
+          const ayahNum = Number(String(vt.verse_key).split(":")[1]);
+          const segMap = {};
+          for (const seg of (vt.segments || [])) {
+            if (Array.isArray(seg) && seg.length >= 3) { segMap[seg[0]] = [seg[1], seg[2]]; hasAnySegs = true; }
           }
-          return { qdcId: idToTry, audioUrl: af.audio_url, verses, hasAnySegs };
-        } catch (e) { return null; }
-      };
-      let data = await tryFetch(qdcId);
-      if (!data || !data.hasAnySegs) {
-        const fb7 = qdcId !== 7 ? await tryFetch(7) : null;
-        if (fb7 && fb7.hasAnySegs) data = fb7;
-      }
-      if (data) {
+          verses[ayahNum] = { fromMs: vt.timestamp_from, toMs: vt.timestamp_to, segs: segMap };
+        }
+        const data = { qdcId, audioUrl: af.audio_url, verses, hasAnySegs };
         segmentsCache[key] = data;
         idbPut("audioBlobs", { url: `seg://${key}`, data });
+        return data;
+      } catch (e) { return null; }
+    }
+
+    // Web Audio API sample-accurate gapless player for per-ayah MP3s (0.000ms gap!)
+    let webAudioCtx = null;
+    const decodedBufferCache = {}; // url -> AudioBuffer
+    let activeWebNodes = [];
+    let webRangeTicker = null;
+
+    function getWebAudioCtx() {
+      if (!webAudioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) webAudioCtx = new Ctx();
       }
-      return data;
+      if (webAudioCtx && webAudioCtx.state === "suspended") {
+        webAudioCtx.resume().catch(() => {});
+      }
+      return webAudioCtx;
+    }
+
+    async function fetchAndDecodeBuffer(url) {
+      if (decodedBufferCache[url]) return decodedBufferCache[url];
+      const ctx = getWebAudioCtx();
+      if (!ctx) return null;
+      try {
+        let ab = null;
+        const stored = await idbGet("audioBlobs", url);
+        if (stored && stored.blob) {
+          ab = await stored.blob.arrayBuffer();
+        } else {
+          const r = await fetch(url);
+          if (!r.ok) return null;
+          const blob = await r.blob();
+          idbPut("audioBlobs", { url, blob });
+          ab = await blob.arrayBuffer();
+        }
+        const buf = await ctx.decodeAudioData(ab);
+        decodedBufferCache[url] = buf;
+        const keys = Object.keys(decodedBufferCache);
+        if (keys.length > 30) delete decodedBufferCache[keys[0]];
+        return buf;
+      } catch (e) { return null; }
+    }
+
+    function stopWebAudioScheduler() {
+      if (webRangeTicker !== null) { cancelAnimationFrame(webRangeTicker); webRangeTicker = null; }
+      for (const n of activeWebNodes) {
+        try { n.stop(); n.disconnect(); } catch (e) {}
+      }
+      activeWebNodes = [];
+    }
+
+    async function playGaplessWebAudioRange(startAyah, endAyah, startAtWordIdx = null, startFrac = null) {
+      const ctx = getWebAudioCtx();
+      if (!ctx) { playAyahNumber(startAyah, startAtWordIdx); return false; }
+
+      clearTransitionTimers(); stopSegmentWatcher(); stopWebAudioScheduler(); audio.pause();
+      const myToken = ++playRequestToken;
+      state.isPlaying = true;
+      state.playMode = "range";
+      state.playingAyah = startAyah;
+      state.lastViewedAyah = startAyah;
+      state.bookmarkedAyah = null;
+      state.playingWord = null;
+      state.lastPosition = { surah: state.currentSurah, ayah: startAyah };
+      saveProgress(); updateProgressBadges(); syncHighlights(); updateBottomBar();
+      scrollToAyahElement(startAyah);
+
+      // Decode first 2 ayahs in parallel immediately
+      const firstObj = state.currentAyahs.find(a => a.numberInSurah === startAyah);
+      if (!firstObj) return false;
+      const firstBuf = await fetchAndDecodeBuffer(firstObj.audio);
+      if (myToken !== playRequestToken || !state.isPlaying) return true;
+      if (!firstBuf) {
+        playAyahNumber(startAyah, startAtWordIdx);
+        return true;
+      }
+
+      // Schedule ayahs sample-accurately back-to-back!
+      const scheduleTimeline = []; // { ayah, startCtxTime, endCtxTime, dur }
+      let nextCtxTime = ctx.currentTime + 0.03;
+
+      // Each verse file is a hard-trimmed clip. Butting them together makes the voice
+      // "stop dead" at every verse boundary, so every clip gets a short fade and the
+      // next verse starts while the previous one is fading out (cross-fade).
+      const XFADE = 0.05; // seconds
+      const scheduleOne = (ayahNum, buf, offsetSec = 0) => {
+        if (myToken !== playRequestToken || !state.isPlaying) return;
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        src.playbackRate.value = state.speed;
+        const g = ctx.createGain();
+        src.connect(g); g.connect(ctx.destination);
+        const playDur = Math.max(0.05, (buf.duration - offsetSec) / state.speed);
+        const startAt = Math.max(nextCtxTime, ctx.currentTime + 0.02);
+        const xf = Math.min(XFADE, playDur / 3);
+        g.gain.setValueAtTime(0, startAt);
+        g.gain.linearRampToValueAtTime(1, startAt + xf);
+        g.gain.setValueAtTime(1, startAt + playDur - xf);
+        g.gain.linearRampToValueAtTime(0, startAt + playDur);
+        src.start(startAt, offsetSec);
+        activeWebNodes.push(src);
+        scheduleTimeline.push({ ayah: ayahNum, startCtxTime: startAt, endCtxTime: startAt + playDur, dur: playDur, off: buf.duration > 0 ? offsetSec / buf.duration : 0 });
+        nextCtxTime = startAt + playDur - xf;
+      };
+
+      let initialOffset = 0;
+      if (startAtWordIdx && startAtWordIdx > 1 && firstObj.words && firstObj.words.length > 0) {
+        initialOffset = ((startAtWordIdx - 1) / firstObj.words.length) * firstBuf.duration;
+      }
+      if (typeof startFrac === "number") initialOffset = Math.max(0, Math.min(0.98, startFrac)) * firstBuf.duration;
+      scheduleOne(startAyah, firstBuf, initialOffset);
+
+      // Pre-decode & schedule remaining ayahs in the range seamlessly
+      (async () => {
+        for (let a = startAyah + 1; a <= endAyah; a++) {
+          if (myToken !== playRequestToken || !state.isPlaying) return;
+          const aObj = state.currentAyahs.find(x => x.numberInSurah === a);
+          if (!aObj) continue;
+          const b = await fetchAndDecodeBuffer(aObj.audio);
+          if (myToken !== playRequestToken || !state.isPlaying || !b) return;
+          scheduleOne(a, b, 0);
+        }
+      })();
+
+      const tick = () => {
+        if (myToken !== playRequestToken || !state.isPlaying || state.playMode !== "range") return;
+        const now = ctx.currentTime;
+        let curEntry = [...scheduleTimeline].reverse().find(t => now >= t.startCtxTime && now <= t.endCtxTime);
+        if (curEntry) {
+          setPlayingAyahMark(curEntry.ayah);
+          const within = Math.min(1, Math.max(0, (now - curEntry.startCtxTime) / curEntry.dur));
+          const bufFrac = curEntry.off + (1 - curEntry.off) * within;
+          document.getElementById("audioProgressFill").style.width = `${bufFrac * 100}%`;
+          setWordMark(curEntry.ayah, wordIdxForAyahFraction(curEntry.ayah, bufFrac));
+        }
+
+        const lastScheduled = scheduleTimeline[scheduleTimeline.length - 1];
+        if (lastScheduled && lastScheduled.ayah === endAyah && now >= lastScheduled.endCtxTime) {
+          stopWebAudioScheduler();
+          if (state.repeat === "inf" || state.currentIteration < state.repeat) {
+            state.currentIteration += 1;
+            const rMin = Math.min(state.rangeStart, state.rangeEnd);
+            const rMax = Math.max(state.rangeStart, state.rangeEnd);
+            playGaplessWebAudioRange(rMin, rMax);
+          } else {
+            clearPlaybackHighlights(true);
+            showToast("የተመረጡት አያዎች ድግግሞሽ ተጠናቋል።");
+          }
+          return;
+        }
+        webRangeTicker = requestAnimationFrame(tick);
+      };
+      webRangeTicker = requestAnimationFrame(tick);
+      return true;
     }
 
     async function fetchSurahData(surahNum, reciterId) {
@@ -1038,10 +1294,14 @@
         }
         const textEd = json.data[0];
         const transEd = (recMeta && recMeta.directEveryAyah) ? json.data[1] : (json.data[2] || null);
+        const qWordsMap = quranComWords && quranComWords.words ? quranComWords.words : quranComWords;
+        const qTextsMap = quranComWords && quranComWords.texts ? quranComWords.texts : null;
         const ayahs = textEd.ayahs.map((a) => {
-          const arabicText = stripBismillah(a.text, surahNum, a.numberInSurah);
-          const exactWords = (quranComWords && quranComWords[a.numberInSurah] && quranComWords[a.numberInSurah].length > 0)
-            ? quranComWords[a.numberInSurah]
+          const arabicText = (qTextsMap && qTextsMap[a.numberInSurah])
+            ? qTextsMap[a.numberInSurah]
+            : stripBismillah(a.text, surahNum, a.numberInSurah);
+          const exactWords = (qWordsMap && qWordsMap[a.numberInSurah] && qWordsMap[a.numberInSurah].length > 0)
+            ? qWordsMap[a.numberInSurah]
             : tokenizeArabicWordsFallback(arabicText, surahNum, a.numberInSurah);
           return {
             numberInSurah: a.numberInSurah,
@@ -1188,10 +1448,10 @@
           <div style="display:flex;flex-direction:column;gap:8px;">
             <div class="pop-card" style="display:flex;justify-content:space-between;align-items:center;margin:0;">
               <span style="font-size:11px;">ኦፍላይን የተቀመጡ ሱራዎች (ጽሑፍ)</span>
-              <span style="font-size:12px;font-weight:700;color:#34d399;">${offlineSurahSet.size} / 111</span>
+              <span style="font-size:12px;font-weight:700;color:#34d399;">${offlineSurahSet.size} / 114</span>
             </div>
             <button id="dlAllAudioOfflineBtn" type="button" style="width:100%;padding:11px 13px;border-radius:12px;background:#7e22ce;color:#fff;font-size:12px;font-weight:700;text-align:left;display:flex;justify-content:space-between;align-items:center;">
-              <span>የሁሉንም 111 ሱራዎች ጽሑፍና ድምፅ በፍጥነት አውርድ (${recObj.shortAm})</span>
+              <span>የሁሉንም 114 ሱራዎች ጽሑፍና ድምፅ በፍጥነት አውርድ (${recObj.shortAm})</span>
               <span>⚡</span>
             </button>
             <button id="dlSurahAllQarisBtn" type="button" style="width:100%;padding:10px 13px;border-radius:12px;background:#047857;color:#fff;font-size:12px;font-weight:700;text-align:left;display:flex;justify-content:space-between;align-items:center;">
@@ -1258,16 +1518,7 @@
       updateLiveTranslation();
     }
 
-    function updateRangeBar() {
-      const bar = document.getElementById("rangeActionBar");
-      if (state.rangeStart !== null && state.rangeEnd !== null) {
-        const s = Math.min(state.rangeStart, state.rangeEnd), e = Math.max(state.rangeStart, state.rangeEnd);
-        document.getElementById("rangeSummaryText").textContent = s === e ? `አያ ${s} ተመርጧል` : `ከአያ ${s} እስከ አያ ${e} (${e - s + 1} አያ)`;
-        bar.classList.remove("hidden");
-      } else {
-        bar.classList.add("hidden");
-      }
-    }
+    function updateRangeBar() { /* range action bar removed */ }
 
     function updateLiveTranslation() {
       const card = document.getElementById("liveTranslationCard");
@@ -1319,8 +1570,10 @@
 
     function stopSegmentWatcher() {
       stopRangeStreamWatcher();
+      stopWebAudioScheduler();
       if (segmentRafId !== null) { cancelAnimationFrame(segmentRafId); segmentRafId = null; }
       segmentEndSec = null; segmentAudio.pause();
+      activeStream = null; pausedStream = null; pausedWeb = null;
     }
 
     function startSegmentWatcher() {
@@ -1344,6 +1597,7 @@
     }
 
     async function playWordAudio(ayahNum, wordIdx, wordText, wordAudioUrl) {
+      clearTransitionTimers();
       audio.pause();
       stopSegmentWatcher();
       const myToken = ++playRequestToken;
@@ -1356,14 +1610,22 @@
       state.usedFallbackForCurrent = false;
       state.lastPosition = { surah: state.currentSurah, ayah: ayahNum };
       saveProgress(); updateProgressBadges(); syncHighlights(); updateBottomBar();
-      scrollToAyahElement(startAyah);
 
       const wbwUrl = getWordAudioUrl(state.currentSurah, ayahNum, wordIdx);
-      const cachedWbw = await fetchAudioBlobUrl(wbwUrl);
+      const stored = await idbGet("audioBlobs", wbwUrl);
       if (myToken !== playRequestToken || !state.isPlaying) return;
 
-      if (cachedWbw) {
-        audio.src = cachedWbw;
+      if (stored && stored.blob) {
+        audio.src = URL.createObjectURL(stored.blob);
+        audio.playbackRate = state.speed;
+        audio.preservesPitch = true;
+        audio.volume = 1;
+        audio.play().catch(() => {});
+        return;
+      }
+
+      if (navigator.onLine) {
+        audio.src = wbwUrl;
         audio.playbackRate = state.speed;
         audio.preservesPitch = true;
         audio.volume = 1;
@@ -1371,6 +1633,7 @@
           if (err && err.name === "AbortError") return;
           playWordSegmentFallback(ayahNum, wordIdx);
         });
+        preloadUrl(wbwUrl);
       } else {
         playWordSegmentFallback(ayahNum, wordIdx);
       }
@@ -1384,7 +1647,6 @@
       const vTiming = segData && segData.verses && segData.verses[ayahNum];
       const wordSeg = vTiming && vTiming.segs && vTiming.segs[wordIdx];
 
-      // Try offline cached ayah MP3 sliced to relative word offset first if offline!
       const ayahObj = state.currentAyahs.find(a => a.numberInSurah === ayahNum);
       const ayahBlob = ayahObj ? await fetchAudioBlobUrl(ayahObj.audio) : null;
       if (ayahBlob && vTiming && wordSeg && wordSeg[1] > wordSeg[0]) {
@@ -1415,14 +1677,14 @@
     }
 
     let playRequestToken = 0;
-    async function playAyahNumber(ayahNum, startAtWordIdx = null) {
+    function playAyahNumber(ayahNum, startAtWordIdx = null) {
       clearTransitionTimers();
       stopSegmentWatcher();
       audio.pause();
       const ayahObj = state.currentAyahs.find(a => a.numberInSurah === ayahNum);
       if (!ayahObj) return;
 
-      const myToken = ++playRequestToken;
+      const myDeckToken = ++playRequestToken;
       state.playingAyah = ayahNum;
       state.lastViewedAyah = ayahNum;
       state.bookmarkedAyah = null;
@@ -1431,53 +1693,205 @@
       state.usedFallbackForCurrent = false;
       state.lastPosition = { surah: state.currentSurah, ayah: ayahNum };
       saveProgress(); updateProgressBadges(); syncHighlights(); updateBottomBar();
-
       scrollToAyahElement(ayahNum);
 
-      for (let offset = 1; offset <= 3; offset++) {
+      for (let offset = 1; offset <= 4; offset++) {
         const nxt = state.currentAyahs.find(a => a.numberInSurah === ayahNum + offset);
         if (nxt) preloadUrl(nxt.audio);
       }
-      const cachedBlobUrl = await fetchAudioBlobUrl(ayahObj.audio);
-      if (myToken !== playRequestToken || !state.isPlaying) return;
 
-      audio.src = cachedBlobUrl || ayahObj.audio;
-      audio.playbackRate = state.speed;
-      audio.preservesPitch = true;
-      audio.volume = 1;
+      const activeEl = getAudio();
+      const readyBlob = blobCache[ayahObj.audio];
+      const targetSrc = readyBlob || ayahObj.audio;
+      if (activeEl.dataset.preparedAyah !== String(ayahNum) || activeEl.dataset.preparedReciter !== state.reciter) {
+        activeEl.src = targetSrc;
+        activeEl.dataset.preparedAyah = String(ayahNum);
+        activeEl.dataset.preparedReciter = state.reciter;
+      }
+      if (!readyBlob) preloadUrl(ayahObj.audio);
+      activeEl.playbackRate = state.speed;
+      activeEl.preservesPitch = true;
+      activeEl.volume = 1;
 
-      if (startAtWordIdx && startAtWordIdx > 1) {
-        const rec = RECITERS.find(r => r.id === state.reciter) || RECITERS[1];
-        const segData = segmentsCache[`${state.currentSurah}_${rec.qdcId || 7}`];
-        const vTiming = segData && segData.verses && segData.verses[ayahNum];
-        const wSeg = vTiming && vTiming.segs && vTiming.segs[startAtWordIdx];
-        if (vTiming && wSeg) {
-          audio.currentTime = Math.max(0, (wSeg[0] - vTiming.fromMs) / 1000);
-        } else if (ayahObj.words && ayahObj.words.length > 0) {
-          const seekWhenReady = () => {
-            if (audio.duration && isFinite(audio.duration)) {
-              audio.currentTime = Math.max(0, ((startAtWordIdx - 1) / ayahObj.words.length) * audio.duration);
-            }
-          };
-          audio.addEventListener("loadedmetadata", seekWhenReady, { once: true });
-        }
+      const nextObj = state.currentAyahs.find(a => a.numberInSurah === ayahNum + 1);
+      if (nextObj) {
+        const standbyEl = getStandbyAudio();
+        standbyEl.src = blobCache[nextObj.audio] || nextObj.audio;
+        standbyEl.dataset.preparedAyah = String(ayahNum + 1);
+        standbyEl.dataset.preparedReciter = state.reciter;
+        standbyEl.playbackRate = state.speed;
+        standbyEl.preservesPitch = true;
+        standbyEl.load();
       }
 
-      audio.play().catch(err => {
+      if (startAtWordIdx && startAtWordIdx > 1 && ayahObj.words && ayahObj.words.length > 0) {
+        const seekWhenReady = () => {
+          if (audio.duration && isFinite(audio.duration)) {
+            audio.currentTime = Math.max(0, ((startAtWordIdx - 1) / ayahObj.words.length) * audio.duration);
+          }
+        };
+        if (activeEl.readyState >= 1) seekWhenReady();
+        else activeEl.addEventListener("loadedmetadata", seekWhenReady, { once: true });
+      }
+
+      activeEl.play().catch(err => {
         if (err && err.name === "AbortError") return;
         state.isPlaying = false; updateBottomBar();
       });
+      startDeckFollow(myDeckToken);
     }
 
-    function smoothTransitionToAyah(nextAyahNum, delayMs = 180) {
-      clearTransitionTimers();
-      transitionTimer = setTimeout(() => {
-        transitionTimer = null;
-        if (state.isPlaying) playAyahNumber(nextAyahNum);
-      }, delayMs);
+    // =========================================================================
+    // VOICE-FOLLOW: one place decides which verse / word is being recited RIGHT NOW.
+    // It is recomputed from the real audio time on every frame, so it moves forward
+    // with the voice and moves back the moment the audio goes back (seek, loop, repeat).
+    // =========================================================================
+    function arabicLetterWeight(t) {
+      const n = String(t || "").replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640\u200C\u200D]/g, "").length;
+      return Math.max(1, n) + 1;
+    }
+    function ayahCumWeights(ayahObj) {
+      if (!ayahObj._cum) {
+        let acc = 0;
+        ayahObj._cum = (ayahObj.words || []).map(w => (acc += arabicLetterWeight(w.text)));
+      }
+      return ayahObj._cum;
+    }
+    function wordIdxByFraction(ayahObj, frac) {
+      const cum = ayahCumWeights(ayahObj);
+      if (!cum.length) return null;
+      const target = Math.min(0.9999, Math.max(0, frac)) * cum[cum.length - 1];
+      for (let i = 0; i < cum.length; i++) if (target < cum[i]) return i + 1;
+      return cum.length;
+    }
+    // Real word timings when the source has them, otherwise letter-weighted estimate inside the verse.
+    function wordIdxAtMs(segData, ayahNum, nowMs) {
+      const ayahObj = state.currentAyahs.find(a => a.numberInSurah === ayahNum);
+      const n = ayahObj && ayahObj.words ? ayahObj.words.length : 0;
+      if (!n) return null;
+      const vt = segData && segData.verses && segData.verses[ayahNum];
+      if (!vt) return null;
+      const entries = vt.segs ? Object.entries(vt.segs) : [];
+      if (entries.length) {
+        let best = null, first = null;
+        for (const [k, b] of entries) {
+          if (first === null || b[0] < first.from) first = { idx: Number(k), from: b[0] };
+          if (b[0] <= nowMs && (best === null || b[0] >= best.from)) best = { idx: Number(k), from: b[0] };
+        }
+        const pick = best || first;
+        return Math.min(n, Math.max(1, pick.idx));
+      }
+      const span = Math.max(1, vt.toMs - vt.fromMs);
+      return wordIdxByFraction(ayahObj, (nowMs - vt.fromMs) / span);
+    }
+    function getCachedSegData() {
+      const rec = RECITERS.find(r => r.id === state.reciter);
+      if (!rec) return null;
+      const key = rec.id === "ar.mahermuaiqly" ? `${state.currentSurah}_maher_v3` : `${state.currentSurah}_${rec.qdcId}`;
+      return segmentsCache[key] || null;
+    }
+    // frac = how far through ONE verse's own recording we are (0..1)
+    function wordIdxForAyahFraction(ayahNum, frac) {
+      const ayahObj = state.currentAyahs.find(a => a.numberInSurah === ayahNum);
+      if (!ayahObj || !ayahObj.words || !ayahObj.words.length) return null;
+      const segData = getCachedSegData();
+      const vt = segData && segData.verses && segData.verses[ayahNum];
+      if (vt) return wordIdxAtMs(segData, ayahNum, vt.fromMs + Math.min(1, Math.max(0, frac)) * (vt.toMs - vt.fromMs));
+      return wordIdxByFraction(ayahObj, frac);
+    }
+    function keepWordVisible(el) {
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const hdr = document.querySelector(".app-header");
+      const pb = document.getElementById("playerPlayPauseBtn");
+      const topSafe = (hdr ? hdr.getBoundingClientRect().bottom : 0) + 24;
+      const botSafe = (pb ? pb.getBoundingClientRect().top : window.innerHeight) - 60;
+      if (r.top < topSafe || r.bottom > botSafe) el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    function setWordMark(ayahNum, wIdx) {
+      if (state.playMode === "word") return;
+      const cur = state.playingWord;
+      if (wIdx === null || wIdx === undefined) {
+        if (cur) {
+          state.playingWord = null;
+          document.querySelectorAll("#mushafFlowContainer .word-token.is-word-playing").forEach(el => el.classList.remove("is-word-playing"));
+        }
+        return;
+      }
+      if (cur && cur.ayah === ayahNum && cur.wordIdx === wIdx) return;
+      state.playingWord = { ayah: ayahNum, wordIdx: wIdx, text: "" };
+      document.querySelectorAll("#mushafFlowContainer .word-token.is-word-playing").forEach(el => el.classList.remove("is-word-playing"));
+      const wEl = document.querySelector(`.word-token[data-ayah="${ayahNum}"][data-word="${wIdx}"]`);
+      if (wEl) { wEl.classList.add("is-word-playing"); keepWordVisible(wEl); }
+    }
+    function setPlayingAyahMark(ayahNum) {
+      if (ayahNum === state.playingAyah) return;
+      state.playingAyah = ayahNum; state.lastViewedAyah = ayahNum; state.playingWord = null;
+      state.lastPosition = { surah: state.currentSurah, ayah: ayahNum };
+      saveProgress(); updateProgressBadges(); syncHighlights(); updateBottomBar();
+      scrollToAyahElement(ayahNum);
+    }
+    // Continuous stream: derive verse + word purely from the audio clock (forward AND backward).
+    function followStreamAt(segData, startAyah, endAyah, curT) {
+      const nowMs = curT * 1000;
+      let curAyah = startAyah;
+      for (let a = startAyah; a <= endAyah; a++) {
+        const vt = segData.verses[a];
+        if (vt && nowMs >= vt.fromMs) curAyah = a;
+      }
+      setPlayingAyahMark(curAyah);
+      setWordMark(curAyah, wordIdxAtMs(segData, curAyah, nowMs));
+    }
+    // Seek the progress bar: stream = exact; WebAudio = inside current verse; deck = native.
+    function seekStream(frac) {
+      const st = activeStream || pausedStream;
+      if (!st || !(st.endSec > st.fromSec)) return false;
+      const t = st.fromSec + frac * (st.endSec - st.fromSec);
+      try { segmentAudio.currentTime = t; } catch (e) {}
+      document.getElementById("audioProgressFill").style.width = `${frac * 100}%`;
+      followStreamAt(st.segData, st.startAyah, st.endAyah, t);
+      if (pausedStream) { pausedStream.resumeSec = t; pausedStream.ayah = state.playingAyah; }
+      return true;
     }
 
-    function startSingleAyah(ayahNum) {
+    let deckFollowRaf = null;
+    function startDeckFollow(token) {
+      if (deckFollowRaf !== null) cancelAnimationFrame(deckFollowRaf);
+      const loop = () => {
+        if (token !== playRequestToken || !state.isPlaying || state.playMode === "word") { deckFollowRaf = null; return; }
+        const a = getAudio();
+        if (a.duration && isFinite(a.duration)) {
+          document.getElementById("audioProgressFill").style.width = `${Math.min(100, (a.currentTime / a.duration) * 100)}%`;
+          updateWordFollowHighlight();
+        }
+        deckFollowRaf = requestAnimationFrame(loop);
+      };
+      deckFollowRaf = requestAnimationFrame(loop);
+    }
+
+    // Returns the continuous surah-stream data (one unbroken MP3 + verse timings) when available.
+    async function getSegDataFor(surahNum, reciterId) {
+      const rec = RECITERS.find(r => r.id === reciterId);
+      if (!rec || !navigator.onLine) return null;
+      const key = rec.id === "ar.mahermuaiqly" ? `${surahNum}_maher_v3` : `${surahNum}_${rec.qdcId}`;
+      let d = segmentsCache[key];
+      if (!d) d = await fetchQdcSegments(surahNum, reciterId);
+      return (d && d.audioUrl) ? d : null;
+    }
+
+    async function startSingleAyah(ayahNum) {
+      const rec = RECITERS.find(r => r.id === state.reciter);
+      if (rec && rec.preferQdcAudio) {
+        const tk = playRequestToken;
+        const segData = await getSegDataFor(state.currentSurah, state.reciter);
+        if (tk !== playRequestToken) return;
+        if (segData && segData.verses[ayahNum]) {
+          state.playMode = "single";
+          state.currentIteration = 1;
+          playContinuousRangeStream(segData, ayahNum, ayahNum);
+          return;
+        }
+      }
       state.playMode = "single";
       state.currentIteration = 1;
       playAyahNumber(ayahNum);
@@ -1493,110 +1907,157 @@
       state.playMode = "range";
       state.currentIteration = 1;
 
-      const rec = RECITERS.find(r => r.id === state.reciter) || RECITERS[0];
-      let segData = segmentsCache[`${state.currentSurah}_${rec.qdcId}`];
-      if (!segData && navigator.onLine) segData = await fetchQdcSegments(state.currentSurah, state.reciter);
-      if (navigator.onLine && segData && segData.qdcId === rec.qdcId && segData.audioUrl && segData.verses[start] && segData.verses[end]) {
+      // 1. Prefer the unbroken surah MP3 (natural flow between verses)
+      const tk = playRequestToken;
+      const segData = await getSegDataFor(state.currentSurah, state.reciter);
+      if (tk !== playRequestToken) return;
+      if (segData && segData.verses[start] && segData.verses[end]) {
         playContinuousRangeStream(segData, start, end);
+        return;
+      }
+
+      // 2. Otherwise WebAudio scheduler with cross-faded verses
+      await playGaplessWebAudioRange(start, end);
+    }
+
+    // Tap on a verse/word while a range is playing: keep the SAME engine (no jump to per-verse clips).
+    async function jumpInsideRange(ayahNum, wordIdx, rMin, rMax) {
+      const rec = RECITERS.find(r => r.id === state.reciter);
+      const tk = playRequestToken;
+      const segData = await getSegDataFor(state.currentSurah, state.reciter);
+      if (tk !== playRequestToken) return;
+      state.playMode = "range";
+      if (segData && segData.verses[ayahNum] && segData.verses[rMax]) {
+        playContinuousRangeStream(segData, ayahNum, rMax, { loopStart: rMin, wordIdx });
+      } else if (rec && rec.preferQdcAudio) {
+        playGaplessWebAudioRange(ayahNum, rMax, wordIdx);
       } else {
-        playAyahNumber(start);
+        playAyahNumber(ayahNum, wordIdx);
       }
     }
 
-    function playContinuousRangeStream(segData, startAyah, endAyah) {
-      clearTransitionTimers(); stopSegmentWatcher(); stopRangeStreamWatcher(); audio.pause();
-      const startSec = segData.verses[startAyah].fromMs / 1000;
+    // Re-start the current verse on the right engine (used when the reciter is switched mid-play).
+    function restartCurrentAyah(ayahNum) {
+      if (state.playMode === "range" && state.rangeStart !== null && state.rangeEnd !== null) {
+        jumpInsideRange(ayahNum, 1, Math.min(state.rangeStart, state.rangeEnd), Math.max(state.rangeStart, state.rangeEnd));
+      } else if (state.playMode === "single") {
+        startSingleAyah(ayahNum);
+      } else {
+        playAyahNumber(ayahNum);
+      }
+    }
+
+    const STREAM_FADE_IN_SEC = 0.04;
+    const STREAM_FADE_OUT_SEC = 0.12;
+
+    // opts: { loopStart, wordIdx, resumeSec }
+    function playContinuousRangeStream(segData, startAyah, endAyah, opts = {}) {
+      const loopStart = opts.loopStart || startAyah;
+      clearTransitionTimers(); stopSegmentWatcher(); audio.pause();
+      const myToken = ++playRequestToken;
+      const verseStartSec = segData.verses[startAyah].fromMs / 1000;
+      let startSec = verseStartSec;
+      if (opts.wordIdx && opts.wordIdx > 1) {
+        const ws = segData.verses[startAyah].segs && segData.verses[startAyah].segs[opts.wordIdx];
+        if (ws) startSec = Math.max(verseStartSec, (ws[0] - 25) / 1000);
+      }
+      if (typeof opts.resumeSec === "number" && isFinite(opts.resumeSec)) startSec = Math.max(verseStartSec, opts.resumeSec);
       const endSec = segData.verses[endAyah].toMs / 1000;
+      if (!(endSec > startSec)) { playGaplessWebAudioRange(startAyah, endAyah); return; }
+
       state.isPlaying = true; state.playingAyah = startAyah; state.lastViewedAyah = startAyah;
       state.bookmarkedAyah = null; state.playingWord = null;
       state.lastPosition = { surah: state.currentSurah, ayah: startAyah };
+      activeStream = { segData, startAyah, endAyah, loopStart, fromSec: verseStartSec, endSec };
       saveProgress(); updateProgressBadges(); syncHighlights(); updateBottomBar();
+      scrollToAyahElement(startAyah);
 
       if (segmentAudio.src !== segData.audioUrl) segmentAudio.src = segData.audioUrl;
-      segmentAudio.volume = 1; segmentAudio.currentTime = startSec;
-      segmentAudio.playbackRate = state.speed; segmentAudio.preservesPitch = true;
+      segmentAudio.volume = 1;
+      segmentAudio.playbackRate = state.speed;
+      segmentAudio.preservesPitch = true;
+
+      const alive = () => myToken === playRequestToken && state.isPlaying && state.playMode !== "word";
+      const setVol = v => { try { segmentAudio.volume = Math.min(1, Math.max(0, v)); } catch (e) {} };
 
       const beginPlay = () => {
-        if (!state.isPlaying || state.playMode !== "range") return;
-        segmentAudio.play().then(() => {
-          const tick = () => {
-            if (!state.isPlaying || state.playMode !== "range") return;
-            const nowMs = segmentAudio.currentTime * 1000;
-            const totalDur = Math.max(0.1, endSec - startSec);
-            document.getElementById("audioProgressFill").style.width = `${Math.min(100, Math.max(0, ((segmentAudio.currentTime - startSec) / totalDur) * 100))}%`;
-            let curAyah = state.playingAyah;
-            for (let a = startAyah; a <= endAyah; a++) {
-              const vt = segData.verses[a];
-              if (vt && nowMs >= vt.fromMs && nowMs <= vt.toMs) { curAyah = a; break; }
-            }
-            if (curAyah !== state.playingAyah) {
-              state.playingAyah = curAyah; state.lastViewedAyah = curAyah; state.playingWord = null;
-              state.lastPosition = { surah: state.currentSurah, ayah: curAyah };
-              saveProgress(); updateProgressBadges(); syncHighlights(); updateBottomBar();
-              scrollToAyahElement(curAyah);
-            }
-            const curVt = segData.verses[curAyah];
-            if (curVt && curVt.segs) {
-              for (const [wIdxStr, bounds] of Object.entries(curVt.segs)) {
-                if (nowMs >= bounds[0] && nowMs <= bounds[1]) {
-                  const wIdx = Number(wIdxStr);
-                  if (!state.playingWord || state.playingWord.ayah !== curAyah || state.playingWord.wordIdx !== wIdx) {
-                    state.playingWord = { ayah: curAyah, wordIdx: wIdx, text: "" };
-                    document.querySelectorAll("#mushafFlowContainer .word-token.is-word-playing").forEach(el => el.classList.remove("is-word-playing"));
-                    const wEl = document.querySelector(`.word-token[data-ayah="${curAyah}"][data-word="${wIdx}"]`);
-                    if (wEl) wEl.classList.add("is-word-playing");
-                  }
-                  break;
+        if (!alive()) return;
+        const startTicker = () => {
+          if (!alive()) return;
+          setVol(0); // fade-in: no click / hard start
+          segmentAudio.play().then(() => {
+            const tick = () => {
+              if (!alive()) return;
+              const curT = segmentAudio.currentTime;
+              const nowMs = curT * 1000;
+              const totalDur = Math.max(0.1, endSec - verseStartSec);
+              document.getElementById("audioProgressFill").style.width = `${Math.min(100, Math.max(0, ((curT - verseStartSec) / totalDur) * 100))}%`;
+
+              // Smooth fade at the very end (and start) of the played part, so the voice never "stops dead"
+              const sp = state.speed || 1;
+              let vol = 1;
+              const remaining = endSec - curT;
+              const fo = STREAM_FADE_OUT_SEC * sp;
+              if (remaining < fo) vol = Math.max(0, remaining / fo);
+              const since = curT - startSec;
+              const fi = STREAM_FADE_IN_SEC * sp;
+              if (since >= 0 && since < fi) vol = Math.min(vol, since / fi);
+              setVol(vol);
+
+              followStreamAt(segData, startAyah, endAyah, curT);
+              if (curT >= endSec - 0.005 || segmentAudio.ended) {
+                segmentAudio.pause(); stopRangeStreamWatcher(); setVol(1);
+                if (state.repeat === "inf" || state.currentIteration < state.repeat) {
+                  state.currentIteration += 1;
+                  playContinuousRangeStream(segData, loopStart, endAyah, { loopStart });
+                } else {
+                  clearPlaybackHighlights(true);
+                  showToast("የተመረጡት አያዎች ድግግሞሽ ተጠናቋል።");
                 }
+                return;
               }
-            }
-            if (segmentAudio.currentTime >= endSec) {
-              segmentAudio.pause(); stopRangeStreamWatcher();
-              if (state.repeat === "inf" || state.currentIteration < state.repeat) {
-                state.currentIteration += 1;
-                playContinuousRangeStream(segData, startAyah, endAyah);
-              } else {
-                clearPlaybackHighlights(true);
-                showToast("የተመረጡት አያዎች ድግግሞሽ ተጠናቋል።");
-              }
-              return;
-            }
+              rangeStreamRafId = requestAnimationFrame(tick);
+            };
             rangeStreamRafId = requestAnimationFrame(tick);
-          };
-          rangeStreamRafId = requestAnimationFrame(tick);
-        }).catch(() => playAyahNumber(startAyah));
+          }).catch(err => {
+            // A newer playback request aborts this one: never hijack it with the fallback engine.
+            if (myToken !== playRequestToken) return;
+            if (err && err.name === "AbortError") return;
+            playGaplessWebAudioRange(startAyah, endAyah);
+          });
+        };
+
+        if (Math.abs(segmentAudio.currentTime - startSec) > 0.4) {
+          segmentAudio.addEventListener("seeked", startTicker, { once: true });
+          try { segmentAudio.currentTime = startSec; } catch (e) { startTicker(); }
+        } else {
+          startTicker();
+        }
       };
-      if (segmentAudio.readyState >= 3) beginPlay();
-      else segmentAudio.addEventListener("canplay", beginPlay, { once: true });
+
+      if (segmentAudio.readyState >= 1) beginPlay();
+      else segmentAudio.addEventListener("loadedmetadata", beginPlay, { once: true });
     }
 
     function updateWordFollowHighlight() {
       if (!state.isPlaying || state.playMode === "word" || state.playingAyah === null) return;
       if (!audio.duration || !isFinite(audio.duration)) return;
-      const ayahNum = state.playingAyah;
-      const ayahObj = state.currentAyahs.find(a => a.numberInSurah === ayahNum);
-      if (!ayahObj || !ayahObj.words || ayahObj.words.length === 0) return;
-      let matchedWordIdx = null;
-      const rec = RECITERS.find(r => r.id === state.reciter) || RECITERS[1];
-      const segData = segmentsCache[`${state.currentSurah}_${rec.qdcId || 7}`];
-      const vTiming = segData && segData.verses && segData.verses[ayahNum];
-      if (vTiming && vTiming.segs && Object.keys(vTiming.segs).length > 0 && vTiming.toMs > vTiming.fromMs) {
-        const scale = (audio.duration * 1000) / (vTiming.toMs - vTiming.fromMs);
-        const mappedMs = vTiming.fromMs + ((audio.currentTime * 1000) / (scale || 1));
-        for (const [wIdxStr, bounds] of Object.entries(vTiming.segs)) {
-          if (mappedMs >= bounds[0] && mappedMs <= bounds[1]) { matchedWordIdx = Number(wIdxStr); break; }
-        }
-      }
-      if (matchedWordIdx === null) {
-        matchedWordIdx = Math.floor(Math.min(0.999, Math.max(0, audio.currentTime / audio.duration)) * ayahObj.words.length) + 1;
-      }
-      if (!state.playingWord || state.playingWord.ayah !== ayahNum || state.playingWord.wordIdx !== matchedWordIdx) {
-        state.playingWord = { ayah: ayahNum, wordIdx: matchedWordIdx, text: "" };
-        document.querySelectorAll("#mushafFlowContainer .word-token.is-word-playing").forEach(el => el.classList.remove("is-word-playing"));
-        const wordEl = document.querySelector(`.word-token[data-ayah="${ayahNum}"][data-word="${matchedWordIdx}"]`);
-        if (wordEl) wordEl.classList.add("is-word-playing");
-      }
+      setWordMark(state.playingAyah, wordIdxForAyahFraction(state.playingAyah, audio.currentTime / audio.duration));
     }
+
+    audio.addEventListener("error", () => {
+      if (!state.isPlaying || state.playMode === "word" || state.playingAyah === null) return;
+      if (!state.usedFallbackForCurrent) {
+        state.usedFallbackForCurrent = true;
+        if (state.reciter === "ar.yasseraldosari") {
+          audio.src = `https://the-quran-project.github.io/Quran-Audio/Data/4/${state.currentSurah}_${state.playingAyah}.mp3`;
+        } else {
+          audio.src = getFallbackAudioUrl(state.currentSurah, state.playingAyah, state.reciter);
+        }
+        audio.playbackRate = state.speed;
+        audio.play().catch(() => {});
+      }
+    });
 
     audio.addEventListener("timeupdate", () => {
       if (audio.duration && isFinite(audio.duration)) {
@@ -1626,8 +2087,10 @@
         } else clearPlaybackHighlights();
       } else if (state.playMode === "range" && state.rangeStart !== null && state.rangeEnd !== null) {
         const start = Math.min(state.rangeStart, state.rangeEnd), end = Math.max(state.rangeStart, state.rangeEnd);
-        if (state.playingAyah < end) playAyahNumber(state.playingAyah + 1);
-        else if (state.repeat === "inf" || state.currentIteration < state.repeat) {
+        if (state.playingAyah < end) {
+          activeDeckIdx = 1 - activeDeckIdx;
+          playAyahNumber(state.playingAyah + 1);
+        } else if (state.repeat === "inf" || state.currentIteration < state.repeat) {
           state.currentIteration += 1;
           playAyahNumber(start);
         } else {
@@ -1638,7 +2101,7 @@
     });
 
     async function loadSurah(surahNum, scrollToAyah = null) {
-      if (surahNum < 2 || surahNum > 112) return;
+      if (surahNum < 1 || surahNum > 114) return;
       clearTransitionTimers(); audio.pause(); stopSegmentWatcher();
       state.isPlaying = false; state.playingAyah = null; state.lastViewedAyah = scrollToAyah || null;
       state.bookmarkedAyah = scrollToAyah || null; state.playingWord = null;
@@ -1648,9 +2111,9 @@
       document.getElementById("surahNumberBadge").textContent = `${surahNum}.`;
       document.getElementById("currentSurahTitle").textContent = surahMeta.am;
       document.getElementById("mushafBannerArabic").textContent = `سُورَةُ ${surahMeta.ar}`;
-      document.getElementById("bismillahBanner").classList.toggle("hidden", surahNum === 9);
-      document.getElementById("prevSurahBtn").disabled = surahNum <= 2;
-      document.getElementById("nextSurahBtn").disabled = surahNum >= 112;
+      document.getElementById("bismillahBanner").classList.toggle("hidden", surahNum === 1 || surahNum === 9);
+      document.getElementById("prevSurahBtn").disabled = surahNum <= 1;
+      document.getElementById("nextSurahBtn").disabled = surahNum >= 114;
 
       renderSurahLists(document.getElementById("surahSearchDesktop").value || document.getElementById("surahSearchMobile").value || "");
       updateProgressBadges(); updateRangeBar(); updateLiveTranslation(); updateBottomBar();
@@ -1668,7 +2131,9 @@
       } catch (err) {
         document.getElementById("ayahLoadingState").classList.add("hidden");
         document.getElementById("ayahErrorState").classList.remove("hidden");
-        document.getElementById("ayahErrorDetail").textContent = err.message || "";
+        document.getElementById("ayahErrorDetail").textContent = (err && /fetch|network|load failed/i.test(err.message || "")
+          ? "ኢንተርኔት ማግኘት አልተቻለም። ፋይሉን በClaude መመልከቻ ውስጥ ከከፈቱት ኢንተርኔት ይታገዳል — አውርደው በChrome ወይም በሌላ ብራውዘር ይክፈቱት።"
+          : ((err && err.message) || ""));
       }
     }
 
@@ -1784,7 +2249,7 @@
             if (bar) bar.style.width = `${pct}%`;
           });
           btn.disabled = false; refreshOfflineSurahIndex();
-          showToast("ሁሉም 111 ሱራዎች በፍጥነት ለኦፍላይን ተቀምጠዋል!");
+          showToast("ሁሉም 114 ሱራዎች በፍጥነት ለኦፍላይን ተቀምጠዋል!");
           return;
         }
         if (e.target.closest("#dlSurahAllQarisBtn")) {
@@ -1840,7 +2305,7 @@
           state.reciter = newReciter; saveProgress(); updateBottomBar();
           try {
             state.currentAyahs = await fetchSurahData(state.currentSurah, state.reciter);
-            if (wasPlaying && activeAyah !== null) playAyahNumber(activeAyah);
+            if (wasPlaying && activeAyah !== null) restartCurrentAyah(activeAyah);
           } catch (err) { showToast("ቃሪውን መቀየር አልተቻለም።"); }
           return;
         }
@@ -1855,16 +2320,6 @@
           state.repeat = repeatBtn.dataset.popRepeat === "inf" ? "inf" : Number(repeatBtn.dataset.popRepeat);
           saveProgress(); closePopover(); updateBottomBar();
         }
-      });
-
-      document.getElementById("playRangeBtn").addEventListener("click", startRangePlayback);
-      document.getElementById("clearRangeBtn").addEventListener("click", () => { state.rangeStart = null; state.rangeEnd = null; syncHighlights(); });
-      document.getElementById("markRangeLearnedBtn").addEventListener("click", () => {
-        if (state.rangeStart === null || state.rangeEnd === null) return;
-        const s = Math.min(state.rangeStart, state.rangeEnd), e = Math.max(state.rangeStart, state.rangeEnd);
-        for (let i = s; i <= e; i++) state.memorized[`${state.currentSurah}:${i}`] = true;
-        saveProgress(); updateProgressBadges(); renderSurahLists(); syncHighlights();
-        showToast(`ከአያ ${s} እስከ ${e} «ተምሬዋለሁ» ተመዝግቧል።`);
       });
 
       document.getElementById("markCurrentLearnedBtn").addEventListener("click", () => {
@@ -1888,16 +2343,7 @@
           const rMax = Math.max(state.rangeStart, state.rangeEnd);
           if (ayahNum >= rMin && ayahNum <= rMax) {
             const wordIdx = wordEl ? Number(wordEl.dataset.word) : 1;
-            const rec = RECITERS.find(r => r.id === state.reciter) || RECITERS[0];
-            const segData = segmentsCache[`${state.currentSurah}_${rec.qdcId}`];
-            if (navigator.onLine && segData && segData.qdcId === rec.qdcId && segData.audioUrl && segData.verses[ayahNum] && segData.verses[rMax]) {
-              const vt = segData.verses[ayahNum];
-              const wSeg = (wordIdx > 1 && vt.segs && vt.segs[wordIdx]) ? vt.segs[wordIdx] : null;
-              playContinuousRangeStream(segData, ayahNum, rMax);
-              if (wSeg) segmentAudio.currentTime = Math.max(0, wSeg[0] / 1000);
-            } else {
-              playAyahNumber(ayahNum, wordIdx);
-            }
+            jumpInsideRange(ayahNum, wordIdx, rMin, rMax);
             return;
           }
         }
@@ -1913,12 +2359,24 @@
 
       document.getElementById("playerPlayPauseBtn").addEventListener("click", () => {
         if (state.isPlaying) {
+          if (activeStream) pausedStream = { ...activeStream, ayah: state.playingAyah, resumeSec: segmentAudio.currentTime };
+          else if (activeWebNodes.length > 0 && state.rangeStart !== null && state.rangeEnd !== null) {
+            pausedWeb = { ayah: state.playingAyah, end: Math.max(state.rangeStart, state.rangeEnd) };
+          }
           clearTransitionTimers(); audio.pause(); segmentAudio.pause(); stopRangeStreamWatcher();
+          if (pausedWeb) stopWebAudioScheduler();
           state.isPlaying = false; updateBottomBar();
+        } else if (pausedStream) {
+          const p = pausedStream; pausedStream = null;
+          playContinuousRangeStream(p.segData, p.ayah || p.startAyah, p.endAyah, { loopStart: p.loopStart, resumeSec: p.resumeSec });
+        } else if (pausedWeb) {
+          const p = pausedWeb; pausedWeb = null;
+          playGaplessWebAudioRange(p.ayah, p.end);
         } else if (state.playMode === "word" && state.playingWord) {
           audio.playbackRate = state.speed; audio.play().catch(() => {}); state.isPlaying = true; updateBottomBar();
         } else if (state.playingAyah !== null) {
           audio.playbackRate = state.speed; audio.play().catch(() => {}); state.isPlaying = true; updateBottomBar();
+          startDeckFollow(playRequestToken);
         } else if (state.rangeStart !== null && state.rangeEnd !== null) {
           startRangePlayback();
         } else if (state.currentAyahs.length > 0) {
@@ -1927,9 +2385,16 @@
       });
 
       document.getElementById("audioProgressTrack").addEventListener("click", e => {
-        if (!audio.duration || !isFinite(audio.duration)) return;
         const rect = e.currentTarget.getBoundingClientRect();
-        audio.currentTime = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)) * audio.duration;
+        const frac = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        if (seekStream(frac)) return;
+        if (state.playMode === "range" && state.playingAyah !== null && state.rangeStart !== null && state.rangeEnd !== null && (activeWebNodes.length > 0 || pausedWeb)) {
+          pausedWeb = null;
+          playGaplessWebAudioRange(state.playingAyah, Math.max(state.rangeStart, state.rangeEnd), null, frac);
+          return;
+        }
+        if (!audio.duration || !isFinite(audio.duration)) return;
+        audio.currentTime = frac * audio.duration;
       });
     }
 
@@ -1940,7 +2405,7 @@
     updateProgressBadges();
     updateBottomBar();
     bindEvents();
-    loadSurah(state.lastPosition ? state.lastPosition.surah : 2, state.lastPosition ? state.lastPosition.ayah : null);
+    loadSurah(state.lastPosition ? state.lastPosition.surah : 1, state.lastPosition ? state.lastPosition.ayah : null);
 
     let autoResumingDl = false;
     async function checkAndResumePendingDownload() {
@@ -1957,7 +2422,7 @@
           if (bar) bar.style.width = `${pct}%`;
         });
         refreshOfflineSurahIndex();
-        showToast("ሁሉም 111 ሱራዎች ሙሉ በሙሉ ወርደዋል!");
+        showToast("ሁሉም 114 ሱራዎች ሙሉ በሙሉ ወርደዋል!");
       } finally { autoResumingDl = false; }
     }
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkAndResumePendingDownload(); });
