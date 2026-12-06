@@ -806,6 +806,7 @@
           if (!offlineSurahSet.has(sMeta.n)) {
             try { await fetchSurahData(sMeta.n, reciterId); } catch (err) {}
           }
+          await fetchQdcSegments(sMeta.n, reciterId);
         });
         const allUrls = [];
         for (const sMeta of SURAHS) {
@@ -984,6 +985,11 @@
       const qdcId = rec.qdcId || 7;
       const key = `${surahNum}_${qdcId}`;
       if (segmentsCache[key]) return segmentsCache[key];
+      const storedSeg = await idbGet("audioBlobs", `seg://${key}`);
+      if (storedSeg && storedSeg.data) {
+        segmentsCache[key] = storedSeg.data;
+        return storedSeg.data;
+      }
       const tryFetch = async (idToTry) => {
         try {
           const r = await fetch(`https://api.qurancdn.com/api/qdc/audio/reciters/${idToTry}/audio_files?chapter=${surahNum}&segments=true`);
@@ -1009,7 +1015,10 @@
         const fb7 = qdcId !== 7 ? await tryFetch(7) : null;
         if (fb7 && fb7.hasAnySegs) data = fb7;
       }
-      if (data) segmentsCache[key] = data;
+      if (data) {
+        segmentsCache[key] = data;
+        idbPut("audioBlobs", { url: `seg://${key}`, data });
+      }
       return data;
     }
 
@@ -1334,9 +1343,10 @@
       segmentRafId = requestAnimationFrame(tick);
     }
 
-    function playWordAudio(ayahNum, wordIdx, wordText, wordAudioUrl) {
+    async function playWordAudio(ayahNum, wordIdx, wordText, wordAudioUrl) {
       audio.pause();
       stopSegmentWatcher();
+      const myToken = ++playRequestToken;
       state.playMode = "word";
       state.playingAyah = ayahNum;
       state.lastViewedAyah = ayahNum;
@@ -1346,14 +1356,24 @@
       state.usedFallbackForCurrent = false;
       state.lastPosition = { surah: state.currentSurah, ayah: ayahNum };
       saveProgress(); updateProgressBadges(); syncHighlights(); updateBottomBar();
+      scrollToAyahElement(startAyah);
 
-      audio.src = getWordAudioUrl(state.currentSurah, ayahNum, wordIdx);
-      audio.playbackRate = state.speed;
-      audio.preservesPitch = true;
-      audio.play().catch(err => {
-        if (err && err.name === "AbortError") return;
+      const wbwUrl = getWordAudioUrl(state.currentSurah, ayahNum, wordIdx);
+      const cachedWbw = await fetchAudioBlobUrl(wbwUrl);
+      if (myToken !== playRequestToken || !state.isPlaying) return;
+
+      if (cachedWbw) {
+        audio.src = cachedWbw;
+        audio.playbackRate = state.speed;
+        audio.preservesPitch = true;
+        audio.volume = 1;
+        audio.play().catch(err => {
+          if (err && err.name === "AbortError") return;
+          playWordSegmentFallback(ayahNum, wordIdx);
+        });
+      } else {
         playWordSegmentFallback(ayahNum, wordIdx);
-      });
+      }
     }
 
     async function playWordSegmentFallback(ayahNum, wordIdx) {
@@ -1363,7 +1383,24 @@
       if (!segData) segData = await fetchQdcSegments(state.currentSurah, state.reciter);
       const vTiming = segData && segData.verses && segData.verses[ayahNum];
       const wordSeg = vTiming && vTiming.segs && vTiming.segs[wordIdx];
-      if (segData && segData.audioUrl && wordSeg && wordSeg[1] > wordSeg[0]) {
+
+      // Try offline cached ayah MP3 sliced to relative word offset first if offline!
+      const ayahObj = state.currentAyahs.find(a => a.numberInSurah === ayahNum);
+      const ayahBlob = ayahObj ? await fetchAudioBlobUrl(ayahObj.audio) : null;
+      if (ayahBlob && vTiming && wordSeg && wordSeg[1] > wordSeg[0]) {
+        const relStart = Math.max(0, (wordSeg[0] - vTiming.fromMs - 25) / 1000);
+        segmentEndSec = Math.max(relStart + 0.15, (wordSeg[1] - vTiming.fromMs + 35) / 1000);
+        segmentAudio.src = ayahBlob;
+        segmentAudio.currentTime = relStart;
+        segmentAudio.playbackRate = state.speed;
+        segmentAudio.preservesPitch = true;
+        segmentAudio.play().then(() => startSegmentWatcher()).catch(() => {
+          state.isPlaying = false; updateBottomBar(); showToast("የቃሉን ድምፅ ማጫወት አልተቻለም።");
+        });
+        return;
+      }
+
+      if (navigator.onLine && segData && segData.audioUrl && wordSeg && wordSeg[1] > wordSeg[0]) {
         segmentEndSec = (wordSeg[1] + 35) / 1000;
         if (segmentAudio.src !== segData.audioUrl) segmentAudio.src = segData.audioUrl;
         segmentAudio.currentTime = Math.max(0, (wordSeg[0] - 25) / 1000);
@@ -1373,14 +1410,15 @@
           state.isPlaying = false; updateBottomBar(); showToast("የቃሉን ድምፅ ማጫወት አልተቻለም።");
         });
       } else {
-        state.isPlaying = false; updateBottomBar(); showToast("የቃሉን ድምፅ ማጫወት አልተቻለም።");
+        state.isPlaying = false; updateBottomBar(); showToast("ቃሉ ኦፍላይን አልወረደም፤ አንድ ጊዜ በኢንተርኔት ያውርዱት።");
       }
     }
 
     let playRequestToken = 0;
-    async function playAyahNumber(ayahNum) {
+    async function playAyahNumber(ayahNum, startAtWordIdx = null) {
       clearTransitionTimers();
       stopSegmentWatcher();
+      audio.pause();
       const ayahObj = state.currentAyahs.find(a => a.numberInSurah === ayahNum);
       if (!ayahObj) return;
 
@@ -1394,8 +1432,7 @@
       state.lastPosition = { surah: state.currentSurah, ayah: ayahNum };
       saveProgress(); updateProgressBadges(); syncHighlights(); updateBottomBar();
 
-      const span = document.getElementById(`ayah-span-${ayahNum}`);
-      if (span) span.scrollIntoView({ behavior: "smooth", block: "center" });
+      scrollToAyahElement(ayahNum);
 
       for (let offset = 1; offset <= 3; offset++) {
         const nxt = state.currentAyahs.find(a => a.numberInSurah === ayahNum + offset);
@@ -1408,6 +1445,24 @@
       audio.playbackRate = state.speed;
       audio.preservesPitch = true;
       audio.volume = 1;
+
+      if (startAtWordIdx && startAtWordIdx > 1) {
+        const rec = RECITERS.find(r => r.id === state.reciter) || RECITERS[1];
+        const segData = segmentsCache[`${state.currentSurah}_${rec.qdcId || 7}`];
+        const vTiming = segData && segData.verses && segData.verses[ayahNum];
+        const wSeg = vTiming && vTiming.segs && vTiming.segs[startAtWordIdx];
+        if (vTiming && wSeg) {
+          audio.currentTime = Math.max(0, (wSeg[0] - vTiming.fromMs) / 1000);
+        } else if (ayahObj.words && ayahObj.words.length > 0) {
+          const seekWhenReady = () => {
+            if (audio.duration && isFinite(audio.duration)) {
+              audio.currentTime = Math.max(0, ((startAtWordIdx - 1) / ayahObj.words.length) * audio.duration);
+            }
+          };
+          audio.addEventListener("loadedmetadata", seekWhenReady, { once: true });
+        }
+      }
+
       audio.play().catch(err => {
         if (err && err.name === "AbortError") return;
         state.isPlaying = false; updateBottomBar();
@@ -1430,6 +1485,9 @@
 
     async function startRangePlayback() {
       if (state.rangeStart === null || state.rangeEnd === null) return;
+      clearTransitionTimers();
+      stopSegmentWatcher();
+      audio.pause();
       const start = Math.min(state.rangeStart, state.rangeEnd);
       const end = Math.max(state.rangeStart, state.rangeEnd);
       state.playMode = "range";
@@ -1475,8 +1533,7 @@
               state.playingAyah = curAyah; state.lastViewedAyah = curAyah; state.playingWord = null;
               state.lastPosition = { surah: state.currentSurah, ayah: curAyah };
               saveProgress(); updateProgressBadges(); syncHighlights(); updateBottomBar();
-              const sp = document.getElementById(`ayah-span-${curAyah}`);
-              if (sp) sp.scrollIntoView({ behavior: "smooth", block: "center" });
+              scrollToAyahElement(curAyah);
             }
             const curVt = segData.verses[curAyah];
             if (curVt && curVt.segs) {
@@ -1565,14 +1622,14 @@
       } else if (state.playMode === "single" && state.playingAyah !== null) {
         if (state.repeat === "inf" || state.currentIteration < state.repeat) {
           state.currentIteration += 1;
-          smoothTransitionToAyah(state.playingAyah, 240);
+          playAyahNumber(state.playingAyah);
         } else clearPlaybackHighlights();
       } else if (state.playMode === "range" && state.rangeStart !== null && state.rangeEnd !== null) {
         const start = Math.min(state.rangeStart, state.rangeEnd), end = Math.max(state.rangeStart, state.rangeEnd);
-        if (state.playingAyah < end) smoothTransitionToAyah(state.playingAyah + 1, 220);
+        if (state.playingAyah < end) playAyahNumber(state.playingAyah + 1);
         else if (state.repeat === "inf" || state.currentIteration < state.repeat) {
           state.currentIteration += 1;
-          smoothTransitionToAyah(start, 320);
+          playAyahNumber(start);
         } else {
           clearPlaybackHighlights(true);
           showToast("የተመረጡት አያዎች ድግግሞሽ ተጠናቋል።");
@@ -1615,16 +1672,29 @@
       }
     }
 
+    function scrollToAyahElement(ayahNum) {
+      const span = document.getElementById(`ayah-span-${ayahNum}`);
+      if (!span) return;
+      const anchor = span.querySelector(".word-token") || span.querySelector(".ayah-badge") || span;
+      anchor.scrollIntoView({ behavior: "auto", block: "center" });
+    }
+
     function jumpToAyahInCurrentSurah(ayahNum) {
       const maxAyah = state.currentAyahs.length || 286;
       const target = Math.max(1, Math.min(maxAyah, Number(ayahNum) || 1));
+      if (state.isPlaying) {
+        clearTransitionTimers();
+        stopSegmentWatcher();
+        audio.pause();
+        state.isPlaying = false;
+        state.playingAyah = null;
+        state.playingWord = null;
+        updateBottomBar();
+      }
       state.bookmarkedAyah = target;
       state.lastViewedAyah = target;
       syncHighlights();
-      setTimeout(() => {
-        const el = document.getElementById(`ayah-span-${target}`);
-        if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
-      }, 60);
+      scrollToAyahElement(target);
     }
 
     function bindEvents() {
@@ -1680,9 +1750,23 @@
       document.getElementById("closePopoverBtn").addEventListener("click", closePopover);
       document.getElementById("popoverBackdrop").addEventListener("click", closePopover);
 
+      let jumpInputTimer = null;
+      document.getElementById("popoverContent").addEventListener("input", e => {
+        if (e.target && e.target.id === "ayahJumpInput") {
+          clearTimeout(jumpInputTimer);
+          const val = Number(e.target.value);
+          if (val >= 1) {
+            jumpInputTimer = setTimeout(() => {
+              jumpToAyahInCurrentSurah(val);
+            }, 280);
+          }
+        }
+      });
+
       document.getElementById("popoverContent").addEventListener("keydown", e => {
         if (e.target && e.target.id === "ayahJumpInput" && e.key === "Enter") {
           const val = Number(e.target.value);
+          e.target.blur();
           if (val >= 1) { closePopover(); jumpToAyahInCurrentSurah(val); }
         }
       });
@@ -1710,6 +1794,11 @@
           const sMeta = SURAHS.find(x => x.n === state.currentSurah);
           const allUrls = [];
           for (const rec of RECITERS) for (let a = 1; a <= sMeta.ayahs; a++) allUrls.push(getFallbackAudioUrl(sMeta.n, a, rec.id));
+          for (const aObj of (state.currentAyahs || [])) {
+            for (let wIdx = 1; wIdx <= (aObj.words ? aObj.words.length : 0); wIdx++) {
+              allUrls.push(getWordAudioUrl(sMeta.n, aObj.numberInSurah, wIdx));
+            }
+          }
           await fastBulkDownloadUrls(allUrls, (done, total) => {
             const lbl = document.getElementById("offlineDlLabel"), cnt = document.getElementById("offlineDlCount"), bar = document.getElementById("offlineDlBar");
             const pct = Math.round((done / Math.max(1, total)) * 100);
@@ -1722,16 +1811,22 @@
           return;
         }
         if (e.target.closest("#ayahJumpBtn")) {
-          const val = Number((document.getElementById("ayahJumpInput") || {}).value || 0);
+          const inp = document.getElementById("ayahJumpInput");
+          const val = Number((inp || {}).value || 0);
+          if (inp) inp.blur();
           if (val >= 1) { closePopover(); jumpToAyahInCurrentSurah(val); }
           return;
         }
         if (e.target.closest("#applyRangePickerBtn")) {
+          const inpS = document.getElementById("rangeInputStart");
+          const inpE = document.getElementById("rangeInputEnd");
+          if (inpS) inpS.blur();
+          if (inpE) inpE.blur();
           const maxAyah = state.currentAyahs.length || 286;
-          const sVal = Math.max(1, Math.min(maxAyah, Number(document.getElementById("rangeInputStart").value) || 1));
-          const eVal = Math.max(1, Math.min(maxAyah, Number(document.getElementById("rangeInputEnd").value) || sVal));
+          const sVal = Math.max(1, Math.min(maxAyah, Number((inpS || {}).value) || 1));
+          const eVal = Math.max(1, Math.min(maxAyah, Number((inpE || {}).value) || sVal));
           state.rangeStart = Math.min(sVal, eVal); state.rangeEnd = Math.max(sVal, eVal);
-          closePopover(); syncHighlights(); startRangePlayback();
+          closePopover(); syncHighlights(); scrollToAyahElement(state.rangeStart); startRangePlayback();
           return;
         }
         const modeBtn = e.target.closest("[data-pop-mode]");
@@ -1780,13 +1875,34 @@
         saveProgress(); updateProgressBadges(); renderSurahLists(); syncHighlights();
       });
 
-      document.getElementById("mushafFlowContainer").addEventListener("click", e => {
+      document.getElementById("mushafFlowContainer").addEventListener("click", async e => {
         const badge = e.target.closest("[data-action='play-ayah']");
-        if (badge) { startSingleAyah(Number(badge.dataset.ayah)); return; }
         const wordEl = e.target.closest(".word-token");
         const ayahEl = e.target.closest("[data-ayah]");
         if (!ayahEl) return;
         const ayahNum = Number(ayahEl.dataset.ayah);
+
+        // If user is in active range playback (e.g., 1-5) and taps inside the range (e.g., middle of Ayah 3), jump there and continue the range!
+        if (state.rangeStart !== null && state.rangeEnd !== null && state.playMode === "range") {
+          const rMin = Math.min(state.rangeStart, state.rangeEnd);
+          const rMax = Math.max(state.rangeStart, state.rangeEnd);
+          if (ayahNum >= rMin && ayahNum <= rMax) {
+            const wordIdx = wordEl ? Number(wordEl.dataset.word) : 1;
+            const rec = RECITERS.find(r => r.id === state.reciter) || RECITERS[0];
+            const segData = segmentsCache[`${state.currentSurah}_${rec.qdcId}`];
+            if (navigator.onLine && segData && segData.qdcId === rec.qdcId && segData.audioUrl && segData.verses[ayahNum] && segData.verses[rMax]) {
+              const vt = segData.verses[ayahNum];
+              const wSeg = (wordIdx > 1 && vt.segs && vt.segs[wordIdx]) ? vt.segs[wordIdx] : null;
+              playContinuousRangeStream(segData, ayahNum, rMax);
+              if (wSeg) segmentAudio.currentTime = Math.max(0, wSeg[0] / 1000);
+            } else {
+              playAyahNumber(ayahNum, wordIdx);
+            }
+            return;
+          }
+        }
+
+        if (badge) { startSingleAyah(Number(badge.dataset.ayah)); return; }
         if (state.mode === "word" && wordEl) {
           state.currentIteration = 1;
           playWordAudio(ayahNum, Number(wordEl.dataset.word), wordEl.textContent.trim(), wordEl.dataset.audio);
